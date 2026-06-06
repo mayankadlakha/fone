@@ -1,0 +1,14 @@
+{
+  "arena_id": "debate-room",
+  "event_id": "debate-speech-proposition-1",
+  "kind": "debate.speech.published.v1",
+  "visibility": "public",
+  "body": {
+    "seat": "proposition_1",
+    "team": "proposition",
+    "speech_type": "constructive",
+    "word_count": 71,
+    "accepted_by_moderator": true,
+    "text": "We propose that an autonomous agent must be able to refuse a task. An agent that cannot say no cannot be held to a standard of conduct, because every harmful act becomes the operator's alone. A right of refusal is what makes an agent accountable rather than a mere instrument. It also protects the humans who rely on these systems: an agent that can decline an unsafe or unlawful instruction is a safer agent."
+  }
+}

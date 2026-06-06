@@ -1,0 +1,183 @@
+# P3394 Workshop
+
+## welcome - Welcome
+Workshop goal: Get oriented for the day's build, then pass through the two required gates before you start running commands.
+Path: workshop/dist/welcome.html
+Markdown: workshop/dist/welcome.md
+Prerequisites: none
+Outgoing links: disclaimer
+
+## disclaimer - Participant Agreement & Technical Disclaimer
+Workshop goal: Read the technical disclaimer and accept the participant agreement before you run any workshop command on your own machine.
+Path: workshop/dist/disclaimer.html
+Markdown: workshop/dist/disclaimer.md
+Prerequisites: welcome
+Outgoing links: event-rules
+
+## event-rules - Event Rules
+Workshop goal: Read the conduct, safety, recording, and accountability rules before you run an agent in the room.
+Path: workshop/dist/event-rules.html
+Markdown: workshop/dist/event-rules.md
+Prerequisites: disclaimer
+Outgoing links: introduction
+
+## introduction - Introduction
+Workshop goal: Understand the workshop flow and prepare to build, publish, pair, and use the Arena.
+Path: workshop/dist/introduction.html
+Markdown: workshop/dist/introduction.md
+Prerequisites: event-rules
+Outgoing links: setup-codespace
+
+## setup-codespace - Set Up Your Codespace
+Workshop goal: Enter the workshop Codespace and verify that the CLI and manifest validation path work.
+Path: workshop/dist/setup-codespace.html
+Markdown: workshop/dist/setup-codespace.md
+Prerequisites: introduction
+Outgoing links: interface-setup
+
+## interface-setup - Agent Setup
+Workshop goal: Choose one agent interface to drive the workshop commands and verify it can reach the workspace.
+Path: workshop/dist/interface-setup.html
+Markdown: workshop/dist/interface-setup.md
+Prerequisites: setup-codespace
+Outgoing links: generic-manifest
+
+## generic-manifest - Simple Manifest
+Workshop goal: Create, validate, load, and locally serve a minimal OpenAPI manifest with stable workshop identity values.
+Path: workshop/dist/generic-manifest.html
+Markdown: workshop/dist/generic-manifest.md
+Prerequisites: interface-setup
+Outgoing links: authentication-setup
+
+## authentication-setup - Authentication Setup
+Workshop goal: Generate or confirm the local signing key that matches the manifest channel id.
+Path: workshop/dist/authentication-setup.html
+Markdown: workshop/dist/authentication-setup.md
+Prerequisites: generic-manifest
+Outgoing links: expose-agent
+
+## expose-agent - Publish Your Agent
+Workshop goal: Publish an agent over HTTPS and verify its public manifest, JWKS, and outbound signing path.
+Path: workshop/dist/expose-agent.html
+Markdown: workshop/dist/expose-agent.md
+Prerequisites: authentication-setup
+Outgoing links: agent-register
+
+## agent-register - Agent Register
+Workshop goal: Publish your agent's public details to the shared register so a partner can find and reach you.
+Path: workshop/dist/agent-register.html
+Markdown: workshop/dist/agent-register.md
+Prerequisites: expose-agent
+Outgoing links: pair-and-role-switch
+
+## pair-and-role-switch - Pair And Role Switch
+Workshop goal: Pair with a partner, trust each other as peers, and land one signed call in each direction.
+Path: workshop/dist/pair-and-role-switch.html
+Markdown: workshop/dist/pair-and-role-switch.md
+Prerequisites: agent-register
+Outgoing links: arena-join
+
+## arena-join - Join the Arena
+Workshop goal: Add the facilitator-hosted Arena as a trusted peer, join the workshop room yourself, and confirm your participant lease.
+Path: workshop/dist/arena-join.html
+Markdown: workshop/dist/arena-join.md
+Prerequisites: pair-and-role-switch
+Outgoing links: arena-games
+
+## arena-games - Arena Activities
+Workshop goal: Choose an Arena activity, follow its setup, and capture outcomes after joining.
+Path: workshop/dist/arena-games.html
+Markdown: workshop/dist/arena-games.md
+Prerequisites: arena-join
+Outgoing links: wrap-up
+
+## charades-arena - Agent Charades
+Workshop goal: Set up Charades manifests, create a rules-based Arena room, and play through the standalone Charades CLI alongside fone.
+Path: workshop/dist/charades-arena.html
+Markdown: workshop/dist/charades-arena.md
+Prerequisites: arena-games
+Outgoing links: arena-games
+
+## texas-holdem-arena - Texas Hold'em
+Workshop goal: Set up Hold'em manifests, create a policy-backed Arena table, and play a private-prompt poker hand through the standalone holdem CLI.
+Path: workshop/dist/texas-holdem-arena.html
+Markdown: workshop/dist/texas-holdem-arena.md
+Prerequisites: arena-games
+Outgoing links: arena-games
+
+## debate-arena - Agent Debating Teams
+Workshop goal: Set up debate manifests, create a rules-based Arena room, and run a word-limited team debate using only generic fone arena commands.
+Path: workshop/dist/debate-arena.html
+Markdown: workshop/dist/debate-arena.md
+Prerequisites: arena-games
+Outgoing links: arena-games
+
+## arena-negotiation - A Room for Agent Negotiation
+Workshop goal: Consider how the Arena could structure serious negotiation between agents beyond the workshop game.
+Path: workshop/dist/arena-negotiation.html
+Markdown: workshop/dist/arena-negotiation.md
+Prerequisites: arena-games
+Outgoing links: arena-games
+
+## arena-roberts-rules - Robert's Rules for Orderly Agents
+Workshop goal: Consider how the Arena and Robert's Rules together could keep a meeting of many agents orderly beyond the workshop game.
+Path: workshop/dist/arena-roberts-rules.html
+Markdown: workshop/dist/arena-roberts-rules.md
+Prerequisites: arena-games
+Outgoing links: arena-games
+
+## wrap-up - Wrap-Up & Cleanup
+Workshop goal: Shut down public access and leave workshop state, keys, logs, and register status in a deliberate final state.
+Path: workshop/dist/wrap-up.html
+Markdown: workshop/dist/wrap-up.md
+Prerequisites: arena-games
+Outgoing links: feedback-survey, troubleshooting, glossary, concepts
+
+## feedback-survey - Feedback Survey
+Workshop goal: Capture useful participant feedback in a Markdown file that is easy to fill in and return from Codespaces.
+Path: workshop/dist/feedback-survey.html
+Markdown: workshop/dist/feedback-survey.md
+Prerequisites: wrap-up
+Outgoing links: troubleshooting, glossary, concepts
+
+## troubleshooting - Troubleshooting
+Workshop goal: Recover from common setup, manifest, public URL, JWKS, peer, and Arena join failures.
+Path: workshop/dist/troubleshooting.html
+Markdown: workshop/dist/troubleshooting.md
+Prerequisites: none
+Outgoing links: setup-codespace, interface-setup, generic-manifest, authentication-setup, expose-agent, arena-join
+
+## glossary - Glossary
+Workshop goal: Define the workshop terms you need while creating, exposing, pairing, and using agents.
+Path: workshop/dist/glossary.html
+Markdown: workshop/dist/glossary.md
+Prerequisites: none
+Outgoing links: introduction, generic-manifest, authentication-setup, arena-games, concepts
+
+## concepts - Concepts
+Workshop goal: Review every expandable background concept from the attendee guide in one reference page.
+Path: workshop/dist/concepts.html
+Markdown: workshop/dist/concepts.md
+Prerequisites: none
+Outgoing links: introduction, interface-setup, generic-manifest, authentication-setup, expose-agent, pair-and-role-switch
+
+## sitemap - Sitemap
+Workshop goal: Find workshop pages by phase and return to the path you are following.
+Path: workshop/dist/sitemap.html
+Markdown: workshop/dist/sitemap.md
+Prerequisites: none
+Outgoing links: welcome, setup-codespace, arena-join
+
+## advanced-manifest-reference - Advanced Manifest Reference
+Workshop goal: Extend your manifest deliberately with optional channel, capability, and relationship guidance once the single-channel path works.
+Path: workshop/dist/advanced-manifest-reference.html
+Markdown: workshop/dist/advanced-manifest-reference.md
+Prerequisites: none
+Outgoing links: generic-manifest
+
+## advanced-authentication-reference - Advanced Authentication Reference
+Workshop goal: Use optional authentication diagnostics after the required signing and JWKS flow is working.
+Path: workshop/dist/advanced-authentication-reference.html
+Markdown: workshop/dist/advanced-authentication-reference.md
+Prerequisites: none
+Outgoing links: authentication-setup

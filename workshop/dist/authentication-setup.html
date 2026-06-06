@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authentication Setup | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="authentication-setup">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Authentication Setup</h1>
+<p class="lede">Create the signing key your agent uses to prove who it is, reusing the OpenAPI channel id from your manifest.</p>
+
+<h2>Purpose</h2>
+<p>On this page you create the signing key your agent uses to prove its identity to other agents. The private key never leaves your machine; once your agent is running, it publishes the matching public key at its JWKS endpoint so peers and the Arena can verify what you sign.</p>
+<p>Where the commands ask for <code>&lt;attendee-channel-id&gt;</code>, use the OpenAPI channel id from your manifest — don't invent a new name. It's the same id, reused to label the local key store. If your manifest's OpenAPI channel id is <code>workshop-agent/v1</code>, generate and list keys under <code>workshop-agent/v1</code>.</p>
+<div class="callout callout-warning">
+  <p><strong>Channel id must match the manifest.</strong> The server publishes keys under the channel id in the manifest, not the one you typed. Generate keys under a different id and your agent may still start — but its JWKS endpoint will serve no key, and peers will have nothing to verify you with.</p>
+</div>
+<p>Private keys, tokens, wallet files, and local credentials are never shared. Only public URL, public manifest URL, public JWKS URL, channel id, and served JWKS SHA-256 hash are shared later.</p>
+
+<details class="concept-accordion" id="concept-federated-trust-jwt-assertions-and-jwks-pin">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Federated trust, JWT assertions, and the JWKS pin</span>
+  </summary>
+<p>In a familiar OAuth2 setup, a central authorization server issues and vouches for tokens. Every agent trusts that one server, and verifying a caller means asking it "is this token still valid?" That makes the server both a single point of trust and a single point of failure: if it is down or compromised, no one can authenticate.</p>
+<p>This workshop uses <strong>federated trust</strong> instead -- there is no central login server. Each agent is its own issuer: it holds a private signing key and uses it to sign short-lived <strong>JWT assertions</strong> (a JWT is a compact, signed token carrying claims such as who you are and when the token expires). A peer verifies your assertion directly with your public key, with no third party in the loop.</p>
+<p>So how does a peer get your public key? Your running agent serves it as a <strong>JWKS</strong> (JSON Web Key Set) -- a small JSON document at <code>/.well-known/jwks.json</code> listing your active public keys, each tagged with a key id. A peer fetches that once and uses it to check the signature on every assertion you send.</p>
+<p>But anyone can serve a JWKS, so peers also <strong>pin</strong> its <strong>SHA-256 hash</strong> -- a fixed-length fingerprint computed from the exact bytes your endpoint returned. On later requests they recompute the hash and compare. If your published keys change unexpectedly, or someone swaps in their own, the fingerprint no longer matches and the peer rejects the connection. This is why the pin must come from the served HTTP response and not the exported file: only the served bytes are what peers actually fetch and fingerprint.</p>
+</details>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Generate or confirm an active key for <code>&lt;attendee-channel-id&gt;</code>.</li>
+  <li>Export the public JWKS file for inspection only.</li>
+  <li>Confirm the Agent Name (Person) you will publish later. Relationship rules use that value with fixed workshop org <code>workshop</code> and role <code>operator</code>.</li>
+  <li>Leave the published JWKS pin for the exposure step, where the public endpoint exists.</li>
+</ul>
+
+<h2>Commands</h2>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="authSetupCommands">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="authSetupCommands" class="editable-command-textarea" data-language="shell" spellcheck="false"># Use the exact OpenAPI channel id from your manifest.
+uv run fone keys generate &lt;attendee-channel-id&gt;
+uv run fone keys list --channel &lt;attendee-channel-id&gt;
+
+# Inspection only. Do not hash this file for the published pin.
+mkdir -p .p3394
+uv run fone keys export-jwks --channel &lt;attendee-channel-id&gt; --output .p3394/public-jwks.json</textarea>
+</form>
+<div class="callout callout-warning">
+  <p><strong>Hash the served response, not the exported file.</strong> Do not derive the published JWKS pin from <code>.p3394/public-jwks.json</code>. The pin comes from the served HTTP response bytes on the next step, and that response is not guaranteed to be byte-identical to the exported file.</p>
+</div>
+<p>The starter manifest uses federated inbound authentication — the pairing page walks through the full trust exchange after your public endpoint is confirmed.</p>
+
+<h2>Verify</h2>
+<ul>
+  <li><code>uv run fone keys list --channel &lt;attendee-channel-id&gt;</code> shows an active key.</li>
+  <li><code>.p3394/public-jwks.json</code> exists for inspection.</li>
+  <li>The Agent Name (Person) value you will put in the Agent Register is ready for pair-up.</li>
+</ul>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="generic-manifest.html">Simple Manifest</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="expose-agent.html">Publish Your Agent</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Authentication Setup</strong><br><span>Agent Setup</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="expose-agent.html">Publish Your Agent</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+    <li><a href="authentication-setup.html" aria-current="page">Authentication Setup</a></li>
+    <li><a href="expose-agent.html">Publish Your Agent</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

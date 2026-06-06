@@ -1,0 +1,140 @@
+agent_manifest:
+  channels:
+    - id: "workshop-agent/v1"
+      scope: "http://127.0.0.1:8080/"
+      channel: "openapi"
+      default: true
+      principal_source: "oauth2_sub_claim"
+      security:
+        inbound:
+          mode: "oauth2"
+          federated: true
+        outbound:
+          mode: "private_key_jwt"
+          jwks_publish: true
+          jwks_max_age_seconds: 600
+
+  service_principal:
+    schema:
+      person: "your-alias"
+      org: "workshop"
+      role: "operator"
+
+  handle_message:
+    description: "Workshop OpenAPI agent for a short deterministic pairing conversation."
+    input_forms:
+      http:
+        - "POST /m"
+        - "POST /p"
+    canonical_form: "POST /m (native UMF)"
+
+  channel_adapter:
+    name: "workshop_agent_openapi_adapter"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "client"
+      capability_access:
+        include: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]
+      allowed_speech_acts: ["request", "query", "command"]
+      constraints:
+        rate_limit: "120/minute"
+    - name: "peer"
+      capability_access:
+        include: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]
+      allowed_speech_acts: ["request", "query", "command"]
+      constraints:
+        rate_limit: "120/minute"
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "workshop_intro"
+        description: "Return a structured introduction for this attendee workshop agent."
+        input_schema:
+          $ref: "./schemas/conversation.input.v1.json"
+        output_schema:
+          $ref: "./schemas/conversation.output.v1.json"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["text", "json"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+      - name: "conversation_turn"
+        description: "Acknowledge a short partner message and ask one follow-up question."
+        input_schema:
+          $ref: "./schemas/conversation.input.v1.json"
+        output_schema:
+          $ref: "./schemas/conversation.output.v1.json"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["text", "json"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+      - name: "capability_exchange"
+        description: "List the useful workshop capabilities this attendee agent exposes."
+        input_schema:
+          $ref: "./schemas/conversation.input.v1.json"
+        output_schema:
+          $ref: "./schemas/conversation.output.v1.json"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["text", "json"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+      - name: "session_management"
+        description: "Session bootstrap, mutation, lifecycle transitions, and snapshot fetch."
+        input_schema:
+          $ref: "https://schemas.p3394.org/session/session.requests.v0.9.0.json"
+        output_schema:
+          $ref: "https://schemas.p3394.org/session/session.responses.v0.9.0.json"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json"]
+          allowed_languages: ["*"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+
+    bindings:
+      - relationship: "owner"
+        channels: ["openapi"]
+        capabilities: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]
+        semantic_block_policy: "minimal"
+      - relationship: "client"
+        channels: ["openapi"]
+        capabilities: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]
+        semantic_block_policy: "minimal"
+      - relationship: "peer"
+        channels: ["openapi"]
+        capabilities: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "session"
+    ownership:
+      role: "owner_capable"
+      accepts_bootstrap:
+        - "session.create"
+    tagging:
+      correlation_id: true
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

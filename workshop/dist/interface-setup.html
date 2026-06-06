@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Setup | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="interface-setup">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Agent Setup</h1>
+<p class="lede">Choose the assistant that will sit beside you for the rest of the workshop, get it authenticated, and prove it can reach the workspace.</p>
+
+<h2>Purpose</h2>
+<p>Every page from here on asks you to run <code>fone</code> commands, edit files, and check output. You want a steady interface for all of that — not a different tool on every step.</p>
+<p>There are two paths, and they are fully interchangeable. Both touch the same repository, the same manifest, the same local URL, and the same signing keys. The only difference is which assistant talks you through it:</p>
+<ul>
+  <li><strong>Coding assistant</strong> — Cursor, Claude Code, or Codex. All three are pre-installed in your Codespace.</li>
+  <li><strong><code>ws-agent</code></strong> — a small agent that lives in this repository. Give it a model API key and it can read your files and run workshop commands for you.</li>
+</ul>
+
+<div class="callout callout-info">
+  <p>For many attendees this choice is already made. If you have a <strong>coding agent subscription</strong> (Cursor Pro, Claude Max/Team, or ChatGPT Pro/Team), use the Coding Assistant path — your subscription covers the model calls. If you have a <strong>model API key</strong> but no coding agent subscription, use the <code>ws-agent</code> path — it calls the model directly through the API.</p>
+</div>
+
+<details class="concept-accordion" id="concept-workspace-agent-versus-coding-assistant">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Workspace agent versus coding assistant</span>
+  </summary>
+<p><code>ws-agent</code> is a small agent that lives in this repository: give it a model API key and it can read your files and run the workshop's allowed commands for you, narrating what it does. A coding assistant is an outside tool you already trust -- your editor's assistant or a terminal one. Either way the commands underneath are identical; you're only choosing which assistant sits beside you while you run them.</p>
+</details>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Pick the agent interface you'll carry through the rest of the workshop.</li>
+  <li>Authenticate it — sign in through the vendor flow for a coding assistant, or supply a model API key for <code>ws-agent</code>.</li>
+  <li>Run a verification command to prove it can reach the workspace before you rely on it for real work.</li>
+</ul>
+
+<h2>Commands</h2>
+<div class="os-tabs" data-os-tab data-default-os="assistant">
+  <div class="tablist" role="tablist" aria-label="Interface choice">
+    <button type="button" role="tab" data-os="assistant">Coding Assistant</button>
+    <button type="button" role="tab" data-os="react">ws-agent</button>
+  </div>
+  <section class="tabpanel" role="tabpanel" data-os="assistant">
+    <h3>Coding Assistant</h3>
+    <p>Cursor, Claude Code, and Codex are pre-installed in the Codespace. Pick the assistant that matches your subscription, verify it answers on the CLI, and sign in through its authentication flow.</p>
+    <div class="callout callout-info">
+      <p>If you use a different coding agent (Windsurf, Aider, etc.) you'll need to install it yourself. The workshop doesn't assume any agent-specific features — any tool that can read files in the workspace and run shell commands will work.</p>
+    </div>
+
+    <h4>Cursor</h4>
+    <p>Cursor runs as the Codespace editor itself. Confirm the CLI is available and then sign in:</p>
+    <pre><code class="language-shell">cursor-agent --version</code></pre>
+    <p>Open the Cursor command palette (<kbd>Ctrl+Shift+P</kbd> / <kbd>⌘+Shift+P</kbd>) and run <strong>Cursor: Log In</strong>. Follow the browser flow to authenticate with your Cursor account. When you return to the editor, the status bar confirms the sign-in.</p>
+
+    <h4>Claude Code</h4>
+    <p>Verify the CLI is installed and then launch the authentication flow:</p>
+    <pre><code class="language-shell">claude --version
+claude</code></pre>
+    <p>The first launch opens a browser window to sign in with your Anthropic account. Follow the prompts and return to the terminal — Claude Code prints a confirmation when it is ready.</p>
+
+    <h4>Codex</h4>
+    <p>Verify the CLI is installed and then sign in:</p>
+    <pre><code class="language-shell">codex --version
+codex</code></pre>
+    <p>The first launch opens a browser window to sign in with your OpenAI account. Follow the prompts and return to the terminal — Codex prints a confirmation when it is ready.</p>
+
+    <h4>Working with your assistant</h4>
+    <p>Whichever assistant you chose, confirm the <code>fone</code> CLI it will be calling actually answers:</p>
+    <pre><code class="language-shell">uv run fone version</code></pre>
+    <p>From here on, use the workshop pages as a checklist. For each page, ask your assistant to:</p>
+    <ul>
+      <li>Inspect the current page and explain the next command in plain language.</li>
+      <li>Make only the requested file edits — nothing extra.</li>
+      <li>Stop after each verify step so you can compare the result with the page.</li>
+    </ul>
+    <div class="callout callout-warning">
+      <p><strong>Keep credentials where they belong.</strong> Don't paste API keys, session tokens, or secrets into Discord, the Agent Register, prompts, or any file in the repo.</p>
+    </div>
+  </section>
+  <section class="tabpanel" role="tabpanel" data-os="react">
+    <h3>Workspace agent: <code>ws-agent</code></h3>
+    <p>Take this path to let the repository's own agent run the workshop for you. It needs a model API key to wake up.</p>
+    <p>Which key depends on the model. An OpenAI model wants <code>OPENAI_API_KEY</code>; an Anthropic model wants <code>ANTHROPIC_API_KEY</code>. <code>ws-agent</code> reads it from the project <code>.env</code> file or your shell environment. Put your key in the secret location the facilitator names for this event — never in a committed file.</p>
+    <pre><code class="language-shell"># Set the key for the model ws-agent uses (e.g. OPENAI_API_KEY),
+# in the facilitator-designated secret location — not a committed file.
+
+# Then let ws-agent check its own setup end to end.
+uv run ws-agent doctor</code></pre>
+    <p><code>doctor</code> walks the whole chain — config, model, key, tools — and tells you in plain terms whether the agent is ready.</p>
+    <p>Once it passes, use <code>ws-agent</code> as a guided terminal partner: give it the current workshop page, ask it to run a section at a time, and have it show you the command output before you move on.</p>
+    <h4>Switching to Anthropic</h4>
+    <p>The default model is OpenAI. To use Anthropic Sonnet 4.6 instead, set <code>ws_agent.model</code> in <code>.p3394/config.yaml</code> and provide <code>ANTHROPIC_API_KEY</code> in the facilitator-designated secret location:</p>
+    <pre><code class="language-yaml">ws_agent:
+  model: claude-sonnet-4-6</code></pre>
+    <p>Then rerun <code>doctor</code> and confirm it reports the Anthropic provider:</p>
+    <pre><code class="language-shell">uv run ws-agent doctor</code></pre>
+  </section>
+</div>
+
+<h2>Verify</h2>
+<ul>
+  <li>You have picked an agent interface to carry through the rest of the workshop.</li>
+  <li>If you chose a coding assistant: its CLI responds to <code>--version</code>, you have completed the sign-in flow, and <code>uv run fone version</code> prints a version string.</li>
+  <li>If you chose <code>ws-agent</code>: <code>uv run ws-agent doctor</code> ends with <code>status: ok</code>, and the secret line reads <code>present</code>, not <code>missing</code>.</li>
+</ul>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="setup-codespace.html">Set Up Your Codespace</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="generic-manifest.html">Simple Manifest</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Agent Setup</strong><br><span>Setup</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="setup-codespace.html">Set Up Your Codespace</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="setup-codespace.html">Set Up Your Codespace</a></li>
+    <li><a href="interface-setup.html" aria-current="page">Agent Setup</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

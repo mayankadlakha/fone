@@ -1,0 +1,2 @@
+"""Standalone Charades CLI package."""
+

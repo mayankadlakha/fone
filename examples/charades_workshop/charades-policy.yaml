@@ -1,0 +1,60 @@
+arena:
+  admission:
+    mode: "require_approval"
+    max_participants: 20
+  participants:
+    default_role: "observer"
+    allowed_roles:
+      - "referee"
+      - "player"
+      - "observer"
+    max_active_players: 18
+    require_peer_alias: true
+  routing:
+    default_visibility: "public"
+    private_payloads: "lease_authorized"
+    private_commands: "referee_inbox"
+    command_recipient_role: "referee"
+  failover:
+    referee_reclaim_seconds: 120
+    stale_turn_seconds: 120
+
+charades:
+  application_id: "charades"
+  rules:
+    round_seconds: 120
+    points_per_correct_guess: 1
+    max_rule_warnings: 1
+    team_policy: "active_team_only"
+    teams_locked_on_start: true
+  roles:
+    referee_roles:
+      - "referee"
+      - "owner"
+    player_roles:
+      - "player"
+    observer_roles:
+      - "observer"
+    player_capabilities:
+      - "charades.actor_action.v1"
+      - "charades.guess.v1"
+      - "charades.actor_prompt.v1"
+    referee_capabilities:
+      - "charades.referee.v1"
+    observer_permissions:
+      - "public_events"
+      - "public_summary"
+    allowed_private_command_kinds:
+      - "charades.actor.action"
+      - "charades.guess.submit"
+  privacy:
+    private_prompt_visibility: "owning_actor_only"
+    referee_audit_visibility: "referee_admin_only"
+    redact_prompt_from_public_transcript: true
+
+observability_exports:
+  - "public_transcript"
+  - "public_summary"
+  - "delivery_status"
+  - "sanitized_command_receipts"
+  - "private_payload_audit_refs"

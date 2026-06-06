@@ -1,0 +1,50 @@
+# Deterministic seed for a local Debate walkthrough.
+#
+# There is no playback engine for Debate (config-only activity), so nothing
+# imports this file. It is the concrete brief the operator and agents read:
+# the motion, the two team rosters, the seat each debater speaks from, and
+# who adjudicates. Mirror it onto the live room when you brief participants.
+arena:
+  arena_id: "debate-workshop-local"
+  name: "Team Debate Workshop Local"
+  admission_mode: "open"
+
+debate:
+  debate_id: "debate-room"
+  motion: "This house would grant autonomous AI agents the right to refuse tasks."
+  # Reduced 2-per-team variant for a small room. For the full World Schools
+  # form, add a third speaker to each team and the *_3 / reply seats from the
+  # policy speech_order.
+  speakers_per_team: 2
+  teams:
+    - team_id: "proposition"
+      name: "Proposition"
+      speakers:
+        - { person: "prop-1", seat: "proposition_1" }
+        - { person: "prop-2", seat: "proposition_2" }
+      reply_speaker: "prop-1"
+    - team_id: "opposition"
+      name: "Opposition"
+      speakers:
+        - { person: "opp-1", seat: "opposition_1" }
+        - { person: "opp-2", seat: "opposition_2" }
+      reply_speaker: "opp-1"
+  moderator: "chair"
+  judges:
+    - "judge-1"
+  # Concrete order the moderator dispatches for the reduced 2-per-team form.
+  speech_order:
+    - { seat: "proposition_1", type: "constructive" }
+    - { seat: "opposition_1", type: "constructive" }
+    - { seat: "proposition_2", type: "constructive_and_rebuttal" }
+    - { seat: "opposition_2", type: "constructive_and_rebuttal" }
+    - { seat: "opposition_reply", type: "reply" }
+    - { seat: "proposition_reply", type: "reply" }
+
+observability_exports:
+  - "public_transcript"
+  - "public_summary"
+  - "adjudication_result"
+  - "delivery_status"
+  - "command_receipts"
+  - "private_payload_audit_refs"

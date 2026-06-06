@@ -1,0 +1,82 @@
+agent_manifest:
+  channels:
+    - id: "debate-judge-local/v1"
+      scope: "local://debate-workshop/judge"
+      channel: "cli"
+      default: true
+      principal_source: "os_user"
+      security:
+        inbound:
+          mode: "implicit_cli"
+        outbound:
+          mode: "implicit_cli"
+
+  service_principal:
+    schema:
+      person: "judge-1"
+      org: "p3394-workshop"
+      role: "debate-judge"
+
+  handle_message:
+    description: "Workshop adjudicator for Team Debate on Arena. Reads the published public transcript, scores each speaker on content, style, and strategy, and submits a reasoned decision privately to the moderator inbox."
+    input_forms:
+      cli:
+        - "fone arena transcript"
+        - "fone arena private-command submit"
+    canonical_form: "Generic fone Arena -m transcript read plus adjudication private-command submit to the moderator_inbox"
+
+  channel_adapter:
+    name: "debate_judge_cli"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "arena_moderator"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "handle_message"
+        description: "Reads the public debate transcript and submits a scorecard with a written decision."
+        input_schema:
+          type: "object"
+        output_schema:
+          type: "object"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json", "text"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+    bindings:
+      - relationship: "owner"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "arena_moderator"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "stateless"
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

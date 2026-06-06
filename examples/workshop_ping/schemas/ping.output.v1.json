@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.p3394.org/examples/workshop-ping/ping.output.v1.json",
+  "title": "WorkshopPingOutput",
+  "type": "object",
+  "required": ["ok", "message", "received_text", "agent_id", "request_id"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "const": true
+    },
+    "message": {
+      "type": "string",
+      "const": "P3394_WORKSHOP_PING_OK"
+    },
+    "received_text": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    }
+  }
+}
+

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrap-Up &amp; Cleanup | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="wrap-up">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Wrap-Up &amp; Cleanup</h1>
+<p class="lede">Shut the front door before you turn off the lights: close public access first, then stop the local process, then decide what's worth keeping.</p>
+
+<h2>Purpose</h2>
+<p>For the last few hours your agent has been reachable from anywhere — a public URL, a signing key, peers who trust your fingerprint. That openness was the point during the workshop, and a liability once you walk away. The risk isn't dramatic: it's a forgotten public URL that keeps answering for someone else's machine later, or a stale fingerprint a peer still trusts. Closing down on purpose is the difference between ending the day cleanly and leaving a loose end live on the internet.</p>
+<p>Work in that order — public access first, local process second, stored state last — so there's never a moment where your agent is reachable but you've stopped watching it.</p>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Take your agent off the public internet by making the forwarded port private or stopping the Codespace.</li>
+  <li>Stop the local agent process that was answering on <code>http://127.0.0.1:8080</code>.</li>
+  <li>Confirm your public URL no longer serves your manifest or keys.</li>
+  <li>Look over your keys, peers, logs, and transcripts before deleting anything you might still want.</li>
+  <li>Set your Agent Register row to a clear final status so the room knows you've signed off.</li>
+</ul>
+
+<h2>Commands</h2>
+<p>Close the public door first. In Codespaces, open the Ports panel and switch the forwarded port <code>8080</code> back to Private, or stop the Codespace entirely from GitHub. That alone takes you off the public internet. Then stop the agent itself with <code>Ctrl-C</code> in the terminal it's running in.</p>
+<p>Confirm the local process is actually down — a stopped terminal should mean a refused connection.</p>
+<pre><code class="language-shell"># A refused connection here means your agent has stopped.
+curl -fsS http://127.0.0.1:8080/.well-known/p3394-manifest || echo "local agent stopped"</code></pre>
+<p>If you used the cloudflared fallback to get a public URL, stop that terminal with <code>Ctrl-C</code> as well — otherwise the tunnel stays open even after your agent is gone.</p>
+<p>If you joined the Arena, leave it on your own only when the facilitator asks attendees to do so; usually the host closes the room for everyone at once.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="wrapUpArenaLeave">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="wrapUpArenaLeave" class="editable-command-textarea" data-language="shell" spellcheck="false"># Only when the facilitator asks attendees to leave themselves.
+uv run fone arena leave &lt;activity-room-id&gt; --arena-peer workshop-arena --peer &lt;your-agent-alias&gt;</textarea>
+</form>
+<p>Hold off on deleting private keys or peer wallet files while the event is still live and you might pair again.</p>
+<div class="callout callout-warning">
+  <p><strong>Key regeneration breaks existing trust.</strong> If you regenerate keys after publishing a fingerprint, every peer and the Arena will have to re-pin your new served keys before they'll trust you again.</p>
+</div>
+
+<h2>Verify</h2>
+<ul>
+  <li>Your Codespaces port <code>8080</code> reads Private, or the Codespace is stopped.</li>
+  <li>Your public manifest URL and keys URL no longer answer — unless you've chosen on purpose to keep the agent running.</li>
+  <li>Your Agent Register row shows <code>offline</code>, unless the facilitator asked you to leave it as <code>arena</code> or another live status.</li>
+  <li>The only logs or transcripts you've kept are ones you're comfortable holding onto, redacted where they need to be.</li>
+</ul>
+
+<p>That's the loop closed. You stood up an agent, gave it a public identity, proved that identity to a stranger, joined a room full of them, and then took it all down cleanly — the full life of an interoperable agent, start to finish, in an afternoon. The pieces you used today are the same ones that run between organisations in earnest; you've now done by hand what most people only read about. Nicely done.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="arena-games.html">Arena Activities</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="feedback-survey.html">Feedback Survey</a><a href="troubleshooting.html">Troubleshooting</a><a href="glossary.html">Glossary</a><a href="concepts.html">Concepts</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Wrap-Up &amp; Cleanup</strong><br><span>Finish</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="arena-games.html">Arena Activities</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="feedback-survey.html">Feedback Survey</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="wrap-up.html" aria-current="page">Wrap-Up &amp; Cleanup</a></li>
+    <li><a href="feedback-survey.html">Feedback Survey</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

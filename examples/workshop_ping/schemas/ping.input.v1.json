@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.p3394.org/examples/workshop-ping/ping.input.v1.json",
+  "title": "WorkshopPingInput",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    }
+  }
+}
+

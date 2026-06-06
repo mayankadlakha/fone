@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Manifest | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="generic-manifest">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Simple Manifest</h1>
+<p class="lede">Give your agent a public face — fill in two values, let the wizard write the rest, and validate before moving on.</p>
+
+<h2>Purpose</h2>
+<p>Your agent needs a public face before anyone in the room can find it. That face is the manifest — the document a peer reads to learn how to reach you, what you can do, and whose signature to trust. You fill in two values that have to be unique to you; the wizard handles everything else. Validate the result and you're ready for the next step.</p>
+<p>Around your two values, the wizard fills in a complete working setup: one OpenAPI channel, a local URL, federated signing, JWKS publication, and the relationships and capabilities you'll need for pairing. Leave the defaults as-is — everything that follows assumes they're exactly as generated.</p>
+
+<details class="concept-accordion" id="concept-manifest-and-openapi-channel">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Manifest and OpenAPI channel</span>
+  </summary>
+<p>The manifest is the contract a peer reads to decide how to call you. A <strong>channel</strong> answers one question -- "how do I reach this agent, and over what?" Yours speaks plain HTTP, the way a website does, so any peer can call it without knowing how you built it. That channel carries an <code>id</code>, and you'll meet it again and again today: it names your signing key, it's the audience peers address, and it identifies you in the Agent Register. Its address starts as <code>http://127.0.0.1:8080/</code> -- reachable only from your own machine -- and you rewrite it to a public HTTPS URL once your agent is exposed.</p>
+</details>
+
+<details class="concept-accordion" id="concept-service-principal">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Service principal</span>
+  </summary>
+<p>The service principal is the identity your agent reads on every inbound call — a three-part label of <code>person</code>, <code>org</code>, and <code>role</code>. Together they let your agent make fine-grained access decisions: a caller from the same org can get broader access than one from outside it, role lets you vary responses further, and <code>person</code> is the actual identity of the calling agent — the value your partner types into their relationship rule when you pair.</p>
+<p>For the workshop your values are fixed: <code>org</code> is <code>workshop</code> and <code>role</code> is <code>operator</code>. Leave them exactly as generated — you won't need to change them until you reach the Arena.</p>
+</details>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Claim the two values that have to be yours alone: your Agent Name (Person) and your agent slug.</li>
+  <li>Watch the wizard fill in the channel, security, relationship, and capability defaults around them.</li>
+  <li>Save your manifest as <code>manifests/&lt;agent-slug&gt;.yaml</code>.</li>
+  <li>Confirm it passes strict validation, so you reach the next step on a clean foundation.</li>
+  <li>Load the saved manifest as the active context and start its local manifest and JWKS endpoints.</li>
+</ul>
+
+<h2>Commands</h2>
+<p>Fill in your two identity fields below and the form generates a complete manifest — you provide what's unique to you, and everything pairing needs is already there.</p>
+<form class="wizard simple-manifest" id="simpleManifest">
+  <fieldset>
+    <legend>Workshop identity</legend>
+    <p class="field-help">These values make your manifest recognizable in the Agent Register and keep later commands stable.</p>
+    <label for="agentPerson">Agent Name (Person)</label>
+    <input id="agentPerson" name="agentPerson" type="text" value="your-alias" required>
+    <p class="field-help">Use the exact person value partners will match in their relationship rule.</p>
+    <label for="agentSlug">Agent slug</label>
+    <input id="agentSlug" name="agentSlug" type="text" value="your-alias-agent" required pattern="[a-z][a-z0-9-]*">
+    <p class="field-help">Lowercase letters, numbers, and hyphens only. The OpenAPI channel id will be <code>&lt;agent-slug&gt;/v1</code>.</p>
+  </fieldset>
+  <details class="defaults">
+    <summary>Generated workshop defaults</summary>
+    <p>An OpenAPI channel at <code>http://127.0.0.1:8080/</code>, federated inbound verification, outbound <code>private_key_jwt</code> signing, JWKS publication, the <code>workshop</code> org and <code>operator</code> role, peer and client relationship rules, and the <code>workshop_intro</code>, <code>conversation_turn</code>, <code>capability_exchange</code>, and <code>session_management</code> capabilities you'll lean on when you pair. These are tuned for the lab — you don't need to touch any of them today.</p>
+  </details>
+  <div class="wizard-actions">
+    <button type="button" id="saveManifest">Save manifest.yaml</button>
+    <button type="button" id="downloadManifest">Download manifest.yaml</button>
+    <button type="button" id="copyYaml">Copy YAML</button>
+  </div>
+</form>
+<p class="status" id="wizardStatus" role="status" aria-live="polite">YAML updates as you edit the workshop identity values.</p>
+<details class="defaults advanced-preview" open>
+  <summary>Generated YAML</summary>
+  <p>Save this file as <code id="manifestPathText">manifests/your-alias-agent.yaml</code>. The next page uses the generated channel id <code id="channelIdText">your-alias-agent/v1</code>.</p>
+  <label for="yamlPreview" class="preview-label">YAML preview</label>
+  <textarea id="yamlPreview" class="yaml-preview" rows="20" spellcheck="false" aria-describedby="wizardStatus"></textarea>
+</details>
+<details class="defaults">
+  <summary>Text-only fallback</summary>
+  <p>If you are following the markdown mirror or cannot use the browser form, set <code>person</code> and <code>slug</code> in this command and run it from the repository root. It creates the same workshop manifest from the checked-in example and writes it under <code>./manifests</code>.</p>
+  <form class="editable-command" data-editable-command>
+    <div class="editable-command-toolbar">
+      <label for="manifestFallbackCommand">Shell</label>
+      <button type="button" class="copy-code" data-copy-editable>Copy</button>
+    </div>
+    <textarea id="manifestFallbackCommand" class="editable-command-textarea" data-language="shell" spellcheck="false">mkdir -p manifests
+uv run python - &lt;&lt;'PY'
+from pathlib import Path
+
+person = "your-alias"
+slug = "your-alias-agent"
+
+text = Path("examples/workshop_agent/manifest.yaml").read_text()
+text = text.replace('id: "workshop-agent/v1"', f'id: "{slug}/v1"')
+text = text.replace('person: "your-alias"', f'person: "{person}"')
+text = text.replace(
+    'description: "Workshop OpenAPI agent for a short deterministic pairing conversation."',
+    f'description: "{person} workshop OpenAPI agent for a short deterministic pairing conversation."',
+)
+text = text.replace(
+    'name: "workshop_agent_openapi_adapter"',
+    f'name: "{slug.replace("-", "_")}_openapi_adapter"',
+)
+Path(f"manifests/{slug}.yaml").write_text(text)
+PY</textarea>
+  </form>
+</details>
+<p>After the file is saved, run the validation command. Strict mode treats every warning as an error, so a clean exit means you're on solid ground for the keys and exposure steps.</p>
+<pre><code id="validationCommand" class="language-shell"># Validate the saved manifest file.
+mkdir -p manifests
+uv run fone manifest validate manifests/your-alias-agent.yaml --strict</code></pre>
+<p>After validation passes, load the manifest as the active context and start the conversation agent. Loading means later commands don't need the file path; the agent process publishes your manifest and JWKS endpoints and handles the short conversation your partner will call during pairing.</p>
+<div class="callout callout-info">
+  <p>Keep this terminal running as you move through the next pages — your partner's agent will reach it during pairing.</p>
+</div>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="manifestRunCommands">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="manifestRunCommands" class="editable-command-textarea" data-language="shell" spellcheck="false"># Load the attendee manifest as the active manifest.
+uv run fone manifest load manifests/&lt;agent-slug&gt;.yaml -y
+
+# Bring up the local callable attendee conversation agent.
+uv run python -m examples.workshop_agent.agent --manifest manifests/&lt;agent-slug&gt;.yaml --host 127.0.0.1 --port 8080</textarea>
+</form>
+
+<h2>Verify</h2>
+<ul>
+  <li>The manifest file is saved under <code>./manifests</code>, for example <code>manifests/&lt;agent-slug&gt;.yaml</code>.</li>
+  <li><code>uv run fone manifest validate manifests/&lt;agent-slug&gt;.yaml --strict</code> exits successfully.</li>
+  <li><code>uv run fone manifest load manifests/&lt;agent-slug&gt;.yaml -y</code> makes this manifest the active context.</li>
+  <li>The attendee conversation agent is running on <code>http://127.0.0.1:8080</code> for the active manifest.</li>
+  <li>The OpenAPI channel scope is still <code>http://127.0.0.1:8080/</code>.</li>
+  <li>You have written down the manifest OpenAPI channel id as <code>&lt;attendee-channel-id&gt;</code> for the next page.</li>
+  <li>Your service principal uses Agent Name (Person) as <code>person</code>, fixed org <code>workshop</code>, and fixed role <code>operator</code>.</li>
+  <li>The generated capabilities include <code>conversation_turn</code>, <code>capability_exchange</code>, and <code>session_management</code>.</li>
+  <li>This local endpoint is backed by the callable workshop handler, not just discovery endpoints.</li>
+</ul>
+
+<script>
+(() => {
+  const form = document.getElementById("simpleManifest");
+  const preview = document.getElementById("yamlPreview");
+  const status = document.getElementById("wizardStatus");
+  const command = document.getElementById("validationCommand");
+  const manifestPathText = document.getElementById("manifestPathText");
+  const channelIdText = document.getElementById("channelIdText");
+
+  function value(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function slugify(text) {
+    const slug = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return slug || "your-alias-agent";
+  }
+
+  function yamlQuote(text) {
+    return JSON.stringify(String(text));
+  }
+
+  function line(indent, text) {
+    return `${" ".repeat(indent)}${text}`;
+  }
+
+  function generateYaml() {
+    const person = value("agentPerson") || "your-alias";
+    const slug = slugify(value("agentSlug") || person);
+    const channelId = `${slug}/v1`;
+    const lines = [
+      "agent_manifest:",
+      line(2, "channels:"),
+      line(4, `- id: ${yamlQuote(channelId)}`),
+      line(6, `scope: "http://127.0.0.1:8080/"`),
+      line(6, `channel: "openapi"`),
+      line(6, `default: true`),
+      line(6, `principal_source: "oauth2_sub_claim"`),
+      line(6, "security:"),
+      line(8, "inbound:"),
+      line(10, `mode: "oauth2"`),
+      line(10, "federated: true"),
+      line(8, "outbound:"),
+      line(10, `mode: "private_key_jwt"`),
+      line(10, "jwks_publish: true"),
+      line(10, "jwks_max_age_seconds: 600"),
+      "",
+      line(2, "service_principal:"),
+      line(4, "schema:"),
+      line(6, `person: ${yamlQuote(person)}`),
+      line(6, `org: "workshop"`),
+      line(6, `role: "operator"`),
+      "",
+      line(2, "handle_message:"),
+      line(4, `description: ${yamlQuote(`${person} workshop OpenAPI agent for a short deterministic pairing conversation.`)}`),
+      line(4, "input_forms:"),
+      line(6, "http:"),
+      line(8, `- "POST /m"`),
+      line(8, `- "POST /p"`),
+      line(4, `canonical_form: "POST /m (native UMF)"`),
+      "",
+      line(2, "channel_adapter:"),
+      line(4, `name: ${yamlQuote(`${slug.replace(/-/g, "_")}_openapi_adapter`)}`),
+      line(4, "responsibilities:"),
+      line(6, `- "listen"`),
+      line(6, `- "extract_channel_unique_id"`),
+      line(6, `- "validate_security"`),
+      line(6, `- "resolve_service_principal"`),
+      line(6, `- "resolve_relationship"`),
+      line(6, `- "validate_semantic_blocks"`),
+      line(6, `- "normalize_to_umf"`),
+      line(6, `- "deliver_to_handle_message"`),
+      "",
+      line(2, "relationships:"),
+      line(4, `- name: "owner"`),
+      line(6, `capability_access: "all"`),
+      line(6, `allowed_speech_acts: "unrestricted"`),
+      line(4, `- name: "client"`),
+      line(6, "capability_access:"),
+      line(8, `include: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]`),
+      line(6, `allowed_speech_acts: ["request", "query", "command"]`),
+      line(6, "constraints:"),
+      line(8, `rate_limit: "120/minute"`),
+      line(4, `- name: "peer"`),
+      line(6, "capability_access:"),
+      line(8, `include: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]`),
+      line(6, `allowed_speech_acts: ["request", "query", "command"]`),
+      line(6, "constraints:"),
+      line(8, `rate_limit: "120/minute"`),
+      "",
+      line(2, "capability:"),
+      line(4, `name: "handle_message"`),
+      line(4, "declarations:"),
+      line(6, `- name: "workshop_intro"`),
+      line(8, `description: "Return a structured introduction for this attendee workshop agent."`),
+      line(8, "input_schema:"),
+      line(10, `$ref: "./schemas/conversation.input.v1.json"`),
+      line(8, "output_schema:"),
+      line(10, `$ref: "./schemas/conversation.output.v1.json"`),
+      line(8, "semantic_block_spec:"),
+      line(10, "max_embedding_depth: 1"),
+      line(10, `allowed_formats: ["text", "json"]`),
+      line(10, `allowed_languages: ["en"]`),
+      line(10, "allow_executable_blocks: false"),
+      line(10, "max_semantic_blocks_per_message: 1"),
+      line(6, `- name: "conversation_turn"`),
+      line(8, `description: "Acknowledge a short partner message and ask one follow-up question."`),
+      line(8, "input_schema:"),
+      line(10, `$ref: "./schemas/conversation.input.v1.json"`),
+      line(8, "output_schema:"),
+      line(10, `$ref: "./schemas/conversation.output.v1.json"`),
+      line(8, "semantic_block_spec:"),
+      line(10, "max_embedding_depth: 1"),
+      line(10, `allowed_formats: ["text", "json"]`),
+      line(10, `allowed_languages: ["en"]`),
+      line(10, "allow_executable_blocks: false"),
+      line(10, "max_semantic_blocks_per_message: 1"),
+      line(6, `- name: "capability_exchange"`),
+      line(8, `description: "List the useful workshop capabilities this attendee agent exposes."`),
+      line(8, "input_schema:"),
+      line(10, `$ref: "./schemas/conversation.input.v1.json"`),
+      line(8, "output_schema:"),
+      line(10, `$ref: "./schemas/conversation.output.v1.json"`),
+      line(8, "semantic_block_spec:"),
+      line(10, "max_embedding_depth: 1"),
+      line(10, `allowed_formats: ["text", "json"]`),
+      line(10, `allowed_languages: ["en"]`),
+      line(10, "allow_executable_blocks: false"),
+      line(10, "max_semantic_blocks_per_message: 1"),
+      line(6, `- name: "session_management"`),
+      line(8, `description: "Session bootstrap, mutation, lifecycle transitions, and snapshot fetch."`),
+      line(8, "input_schema:"),
+      line(10, `$ref: "https://schemas.p3394.org/session/session.requests.v0.9.0.json"`),
+      line(8, "output_schema:"),
+      line(10, `$ref: "https://schemas.p3394.org/session/session.responses.v0.9.0.json"`),
+      line(8, "semantic_block_spec:"),
+      line(10, "max_embedding_depth: 1"),
+      line(10, `allowed_formats: ["json"]`),
+      line(10, `allowed_languages: ["*"]`),
+      line(10, "allow_executable_blocks: false"),
+      line(10, "max_semantic_blocks_per_message: 1"),
+      "",
+      line(4, "bindings:"),
+      line(6, `- relationship: "owner"`),
+      line(8, `channels: ["openapi"]`),
+      line(8, `capabilities: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]`),
+      line(8, `semantic_block_policy: "minimal"`),
+      line(6, `- relationship: "client"`),
+      line(8, `channels: ["openapi"]`),
+      line(8, `capabilities: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]`),
+      line(8, `semantic_block_policy: "minimal"`),
+      line(6, `- relationship: "peer"`),
+      line(8, `channels: ["openapi"]`),
+      line(8, `capabilities: ["workshop_intro", "conversation_turn", "capability_exchange", "session_management"]`),
+      line(8, `semantic_block_policy: "minimal"`),
+      "",
+      line(2, "session:"),
+      line(4, `mode: "session"`),
+      line(4, "ownership:"),
+      line(6, `role: "owner_capable"`),
+      line(6, "accepts_bootstrap:"),
+      line(8, `- "session.create"`),
+      line(4, "tagging:"),
+      line(6, "correlation_id: true"),
+      "",
+      line(2, "conformance:"),
+      line(4, "p3394_level: 1"),
+      line(4, `p3394_version: "0.9.0"`),
+      line(4, `normative_interface: "handle_message"`),
+      line(4, "this_agent:"),
+      line(6, "level: 1")
+    ];
+    manifestPathText.textContent = `manifests/${slug}.yaml`;
+    channelIdText.textContent = channelId;
+    command.textContent = `# Validate the saved manifest file.\nmkdir -p manifests\nuv run fone manifest validate manifests/${slug}.yaml --strict`;
+    return `${lines.join("\n")}\n`;
+  }
+
+  function refresh() {
+    preview.value = generateYaml();
+    status.textContent = "YAML updates as you edit the workshop identity values.";
+  }
+
+  function canUseDirectSave() {
+    return "showSaveFilePicker" in window && window.isSecureContext;
+  }
+
+  function downloadManifest(yamlText) {
+    const blob = new Blob([yamlText], { type: "text/yaml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "manifest.yaml";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function saveManifest(yamlText) {
+    if (!canUseDirectSave()) {
+      downloadManifest(yamlText);
+      return { mode: "download" };
+    }
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: "manifest.yaml",
+        types: [{ description: "YAML manifest", accept: { "text/yaml": [".yaml", ".yml"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(yamlText);
+      await writable.close();
+      return { mode: "direct-save" };
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        return { mode: "cancelled" };
+      }
+      return { mode: "direct-save-failed" };
+    }
+  }
+
+  form.addEventListener("input", refresh);
+  form.addEventListener("change", refresh);
+  document.getElementById("downloadManifest").addEventListener("click", () => {
+    downloadManifest(preview.value);
+    status.textContent = "Downloaded manifest.yaml. Move or rename it under ./manifests, then validate it.";
+  });
+  document.getElementById("saveManifest").addEventListener("click", async () => {
+    const result = await saveManifest(preview.value);
+    if (result.mode === "direct-save") {
+      status.textContent = "Saved manifest.yaml. Run the validation command shown below.";
+    } else if (result.mode === "download") {
+      status.textContent = "Your browser cannot save directly to a chosen file from this page. Downloading manifest.yaml instead.";
+    } else if (result.mode === "cancelled") {
+      status.textContent = "Save cancelled. You can still download or copy the YAML.";
+    } else {
+      downloadManifest(preview.value);
+      status.textContent = "Direct save failed. Downloading manifest.yaml instead.";
+    }
+  });
+  document.getElementById("copyYaml").addEventListener("click", async () => {
+    preview.focus();
+    preview.select();
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(preview.value);
+        status.textContent = "Copied YAML.";
+        return;
+      } catch (error) {
+        status.textContent = "Clipboard write failed. The YAML is selected for manual copy.";
+        return;
+      }
+    }
+    status.textContent = "Clipboard access is unavailable. The YAML is selected for manual copy.";
+  });
+  refresh();
+})();
+</script>
+<style>
+  .wizard { display: grid; gap: 1rem; margin: 1rem 0; }
+  .wizard fieldset, .defaults { border: 1px solid var(--line); border-radius: 8px; padding: 1rem; display: grid; gap: .55rem; }
+  .wizard legend, .defaults summary { font-weight: 700; padding: 0 .35rem; }
+  .wizard label, .preview-label { font-weight: 650; }
+  .wizard input, .yaml-preview { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: .55rem .65rem; font: inherit; }
+  .wizard-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .wizard button { min-height: 2.5rem; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; padding: .5rem .8rem; cursor: pointer; }
+  .field-help { color: var(--muted); margin: .25rem 0 0; }
+  .status { border: 1px solid var(--line); border-left: 5px solid var(--accent); background: var(--panel); padding: .8rem; border-radius: 6px; }
+  .yaml-preview { margin-top: .5rem; min-height: 20rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+</style>
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="interface-setup.html">Agent Setup</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="authentication-setup.html">Authentication Setup</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Simple Manifest</strong><br><span>Agent Setup</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="interface-setup.html">Agent Setup</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="generic-manifest.html" aria-current="page">Simple Manifest</a></li>
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+    <li><a href="expose-agent.html">Publish Your Agent</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

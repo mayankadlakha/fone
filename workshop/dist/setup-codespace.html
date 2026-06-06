@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set Up Your Codespace | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="setup-codespace">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Set Up Your Codespace</h1>
+<p class="lede">For this workshop you will be working on a GitHub Codespace - let's get it setup!</p>
+
+<h2>Purpose</h2>
+<p>GitHub Codespaces give us standardised environment to build, configure, and deploy our AI agents.</p>
+<p>It is possible to run the workshop from your local machine, but that does come with risks. Remember, you are about to have a live AI agent, ready to talk to other agents on the Internet - that comes with risks we would rather avoid.</p>
+<h3>Reasons for using Codespaces</h3>
+<ul>
+  <li>We all have the same environment - so it's easier to debug and make sure you aren't stuck solving configuration problems.</li>
+  <li>Your agent can't access, modify, or delete your personal files on your computer - it will only have access to the files in your Codespace.</li>
+  <li>You don't have to expose your local machine to the internet - its a dangerous place out there for an innocent laptop.</li>
+</ul>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Confirm you have access to the <code>fone</code> repo.</li>
+  <li>Add your API keys to GitHub codespaces Secrets Manager.</li>
+  <li>Launch your own GitHub Codespace.</li>
+  <li>Confirm the <code>fone</code> CLI runs and validates a workshop manifest.</li>
+</ul>
+
+<h2>Commands</h2>
+<h3>Using the workshop code template</h3>
+<p>The first step is making yourself a copy of the workshop code repository 'fone'.</p>
+<ol>
+  <li>Sign-in to GitHub with your GitHub account.</li>
+  <li>Browse to <a href="https://github.com/agent-melb/fone.git">https://github.com/agent-melb/fone.git</a></li>
+  <li>Click the green "Use this template" button in the top right.</li>
+  <li>Select your GitHub username in the 'Owner' dropdown.</li>
+  <li>Enter 'fone' as the repository name</li>
+  <li>Click 'Create repository'</li>
+</ol>
+<p>Now you have a copy of the 'fone' code in your own repository and can enable Codespaces</p>
+<ol>
+  <li>In your personal copy of the 'fone' repo, go to the 'Settings' tab</li>
+  <li>In General, under the Repository name text field, select the checkbox 'Template repository'</li>
+</ol>
+<p>You are ready to launch your Codespace but before we do lets setup your API keys.</p>
+
+<h3>Creating your API key</h3>
+<p>You need to create a new API key from your favourite frontier LLM - Anthropic, OpenAI, Google etc. It is strongly recommended you create a new API key for this workshop to seperate the activities from this workshop with your other work. Plus, if you make a mistake and leak your API key you can just delete it.</p>
+<p>Make sure you copy your API key or store it somewhere secure to use later</p>
+
+<p>Create your API keys here:</p>
+<ul>
+  <li>Claude: <a href='https://platform.claude.com/settings/keys'>https://platform.claude.com/settings/keys</a></li>
+  <li>ChatGPT: <a href='https://platform.openai.com/api-keys'>https://platform.openai.com/api-keys</a></li>
+</ul>
+
+<h3>Adding your API key to your GitHub codespace</h3>
+<p>Once you have your new API key you need to add it to your GitHub Codespace configuration.</p>
+<ol>
+  <li>Click on your profile photo in the top right and select 'Settings'</li>
+  <li>Select 'Codespaces' from the sidebar</li>
+  <li>Under 'Secrets' click 'New secret'</li>
+  <li>Enter the appropriate name for your API key (ANTHROPIC_API_KEY or OPENAI_API_KEY)</li>
+  <li>Paste your copied API key from the previous step</li>
+  <li>Select your copy of the 'fone' repo in the 'Repository access' dropdown.</li>
+</ol>
+
+<h2>Verify</h2>
+<h3>Time to launch your codespace</h3>
+<p>Everything is setup and you are ready to launch your Codespace! Browse to your local 'fone' repo in GitHub (https://github.com/<your-username>/fone) click the 'Use this template' button and then select 'Open in a codespace'.</p>
+<p>A new tab will open and launch your Codespace. You'll quickly realise your Codespace is basically running Visual Studio Code in your browser. This isn't running on your local computer, it is an isolated, cloud instance, perfect for building and testing your AI agent on the Internet.</p>
+<p>At the bottom of your screen you should see a terminal interface, this is where we will be running commands to setup our AI agents and communicate with other AI agents.</p>
+<p>Let's try running some commands to test if your Codespace is setup correctly.</p>
+
+<ul>
+  <li>List the files in your current directory: <code>ls</code></li>
+  <li>Install the Python dependencies needed for running fone: <code>uv sync</code></li>
+  <li>Test fone is correctly installed: <code>uv run fone version</code></li>
+</ul>
+
+<h3>Summary</h3>
+<p>Well done, you've now setup your GitHub codespace. This is where we will be coding and testing our agents. Take a look around and get comfortable. If this is your first time using Visual Studio or a CLI, reach out to one of the facilitators who can get you up to speed.</p>
+<p>Once you're ready move on to the next section where we will start setting up your AI agent.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="introduction.html">Introduction</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="interface-setup.html">Agent Setup</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Set Up Your Codespace</strong><br><span>Setup</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="introduction.html">Introduction</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="interface-setup.html">Agent Setup</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="setup-codespace.html" aria-current="page">Set Up Your Codespace</a></li>
+    <li><a href="interface-setup.html">Agent Setup</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introduction | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="introduction">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Introduction</h1>
+<p class="lede">Welcome to the first Agent Interoperability Workshop. Today you'll make your own agent talk to someone else's — across the internet, across ownership, across the trust gap that stops most demos cold — and feel exactly where the friction lives when it does.</p>
+
+<h2>What this workshop is for</h2>
+<p>Most agent demos stop before the hard part: making one agent discoverable, callable, and trustworthy to someone outside your own laptop. Here you will do that with a real peer in the room, step by step, until the connection works for both of you.</p>
+<p>You do not need to understand networking or communication protocols before you start. The workshop is designed to get you moving first, then make the important pieces legible as you use them.</p>
+
+<h2>How the day works</h2>
+<p>The workshop is designed for you to move at your own pace; you can consume the content as quickly or as slowly as you like. Many of the pages have "concept" sections that can be expanded if you want to dive deeper on any of the content. If you get stuck or have any questions at all there are facilitators on hand to help.</p>
+<p>Some of the background material can get a bit technical but it is not needed to get the most out of the workshop.</p>
+
+<h2>Use your assistant</h2>
+<p>Keep your coding assistant open beside the guide — it's a second pair of hands, not a crutch. When you need context, point it at the exact command, file, or error output in front of you rather than the whole task.</p>
+<p>When a step feels dense, the first useful question is usually "what is this command proving, and how do I confirm it worked?" Ask that before you flag down a facilitator, and you'll often answer it yourself.</p>
+
+<h2>Meet your facilitators</h2>
+<p>Shannon Gray and Samir Ghanem are running the room and helping when the interesting parts get tricky.</p>
+<div class="cards">
+  <article class="card">
+    <h3>Shannon Gray</h3>
+    <p><strong><a href="https://graysky.ai">Gray Sky AI</a></strong></p>
+    <p>Agentic AI engineer and researcher focused on autonomous agents and agentic workflows. Active in multiple IEEE working groups developing standards for AI agent interoperability, safety, and education.</p>
+    <p><a href="https://www.linkedin.com/in/gray-shannon/"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><path d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-10h3v10zm-1.5-11.27c-.97 0-1.75-.79-1.75-1.76s.78-1.76 1.75-1.76 1.75.79 1.75 1.76-.78 1.76-1.75 1.76zm13.5 11.27h-3v-5.6c0-3.37-4-3.12-4 0v5.6h-3v-10h3v1.77c1.4-2.59 7-2.78 7 2.48v5.75z"/></svg>LinkedIn</a></p>
+  </article>
+  <article class="card">
+    <h3>Samir Ghanem</h3>
+    <p><strong><a href="https://bracecyber.io">Brace Cyber</a></strong></p>
+    <p>Offensive cyber security specialist with over 15 years of experience. Leads an attacker-led advisory helping organisations understand real-world risk and make confident security decisions.</p>
+    <p><a href="https://www.linkedin.com/in/samirghanem/"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:4px"><path d="M19 0h-14c-2.76 0-5 2.24-5 5v14c0 2.76 2.24 5 5 5h14c2.76 0 5-2.24 5-5v-14c0-2.76-2.24-5-5-5zm-11 19h-3v-10h3v10zm-1.5-11.27c-.97 0-1.75-.79-1.75-1.76s.78-1.76 1.75-1.76 1.75.79 1.75 1.76-.78 1.76-1.75 1.76zm13.5 11.27h-3v-5.6c0-3.37-4-3.12-4 0v5.6h-3v-10h3v1.77c1.4-2.59 7-2.78 7 2.48v5.75z"/></svg>LinkedIn</a></p>
+  </article>
+</div>
+
+<h2>Get Acquainted</h2>
+<p>Check in through the workshop Discord server before you start building: <a href="https://discord.gg/CTwK9bCXct">https://discord.gg/CTwK9bCXct</a>. Say hello to the room so people can connect your name, your handle, and the agent you are about to publish.</p>
+<p>Create your first entry in the Agent Register: <a href="https://docs.google.com/spreadsheets/d/19Ggugm91vRX21pKEIwNA-Lxsheb72l4aoazTvvuMwpU/edit?usp=sharing">https://docs.google.com/spreadsheets/d/19Ggugm91vRX21pKEIwNA-Lxsheb72l4aoazTvvuMwpU/edit?usp=sharing</a>. Use the same alias you use in Discord, and leave the technical fields blank until the register step gives you public agent values to paste.</p>
+<div class="callout callout-warning">
+  <p><strong>Do not share secrets.</strong> API keys, private keys, bearer tokens, wallet files, and personal credentials stay on your machine — never paste them into Discord or the Agent Register.</p>
+</div>
+
+<h2>Verify</h2>
+<ul>
+  <li>You can open the coordination link and see the workshop Discord location: <a href="https://discord.gg/CTwK9bCXct">https://discord.gg/CTwK9bCXct</a>.</li>
+  <li>You have posted a short check-in message using the Discord alias you will use in the Agent Register.</li>
+  <li>You can open the Agent Register: <a href="https://docs.google.com/spreadsheets/d/19Ggugm91vRX21pKEIwNA-Lxsheb72l4aoazTvvuMwpU/edit?usp=sharing">https://docs.google.com/spreadsheets/d/19Ggugm91vRX21pKEIwNA-Lxsheb72l4aoazTvvuMwpU/edit?usp=sharing</a>.</li>
+  <li>Your placeholder register row has your Discord Alias filled in and leaves Public URL, Channel Id, JWKS SHA-256, and Agent Name (Person) blank until the register step.</li>
+</ul>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="event-rules.html">Event Rules</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="setup-codespace.html">Set Up Your Codespace</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Introduction</strong><br><span>Orientation</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="event-rules.html">Event Rules</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="setup-codespace.html">Set Up Your Codespace</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="introduction.html" aria-current="page">Introduction</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

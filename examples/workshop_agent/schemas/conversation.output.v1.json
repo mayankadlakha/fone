@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.p3394.org/examples/workshop-agent/conversation.output.v1.json",
+  "title": "WorkshopAgentConversationOutput",
+  "type": "object",
+  "required": ["ok", "marker", "capability", "reply"],
+  "additionalProperties": true,
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "const": true
+    },
+    "marker": {
+      "type": "string",
+      "const": "P3394_WORKSHOP_CONVERSATION_OK"
+    },
+    "capability": {
+      "type": "string"
+    },
+    "conversation_id": {
+      "type": "string"
+    },
+    "received_message": {
+      "type": "string"
+    },
+    "reply": {
+      "type": "string"
+    },
+    "follow_up_question": {
+      "type": "string"
+    },
+    "capabilities": {
+      "type": "array"
+    }
+  }
+}

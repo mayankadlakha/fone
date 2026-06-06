@@ -1,0 +1,427 @@
+{
+  "pages": [
+    {
+      "slug": "welcome",
+      "title": "Welcome",
+      "workshop_goal": "Get oriented for the day's build, then pass through the two required gates before you start running commands.",
+      "phase": "Gate",
+      "kind": "gate",
+      "audience": "attendee",
+      "path": "workshop/dist/welcome.html",
+      "markdown_path": "workshop/dist/welcome.md",
+      "prerequisites": [],
+      "links": [
+        "disclaimer"
+      ]
+    },
+    {
+      "slug": "disclaimer",
+      "title": "Participant Agreement & Technical Disclaimer",
+      "workshop_goal": "Read the technical disclaimer and accept the participant agreement before you run any workshop command on your own machine.",
+      "phase": "Gate",
+      "kind": "gate",
+      "audience": "attendee",
+      "path": "workshop/dist/disclaimer.html",
+      "markdown_path": "workshop/dist/disclaimer.md",
+      "prerequisites": [
+        "welcome"
+      ],
+      "links": [
+        "event-rules"
+      ]
+    },
+    {
+      "slug": "event-rules",
+      "title": "Event Rules",
+      "workshop_goal": "Read the conduct, safety, recording, and accountability rules before you run an agent in the room.",
+      "phase": "Gate",
+      "kind": "reference",
+      "audience": "attendee",
+      "path": "workshop/dist/event-rules.html",
+      "markdown_path": "workshop/dist/event-rules.md",
+      "prerequisites": [
+        "disclaimer"
+      ],
+      "links": [
+        "introduction"
+      ]
+    },
+    {
+      "slug": "introduction",
+      "title": "Introduction",
+      "workshop_goal": "Understand the workshop flow and prepare to build, publish, pair, and use the Arena.",
+      "phase": "Orientation",
+      "kind": "concept",
+      "audience": "attendee",
+      "path": "workshop/dist/introduction.html",
+      "markdown_path": "workshop/dist/introduction.md",
+      "prerequisites": [
+        "event-rules"
+      ],
+      "links": [
+        "setup-codespace"
+      ]
+    },
+    {
+      "slug": "setup-codespace",
+      "title": "Set Up Your Codespace",
+      "workshop_goal": "Enter the workshop Codespace and verify that the CLI and manifest validation path work.",
+      "phase": "Setup",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/setup-codespace.html",
+      "markdown_path": "workshop/dist/setup-codespace.md",
+      "prerequisites": [
+        "introduction"
+      ],
+      "links": [
+        "interface-setup"
+      ]
+    },
+    {
+      "slug": "interface-setup",
+      "title": "Agent Setup",
+      "workshop_goal": "Choose one agent interface to drive the workshop commands and verify it can reach the workspace.",
+      "phase": "Setup",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/interface-setup.html",
+      "markdown_path": "workshop/dist/interface-setup.md",
+      "prerequisites": [
+        "setup-codespace"
+      ],
+      "links": [
+        "generic-manifest"
+      ]
+    },
+    {
+      "slug": "generic-manifest",
+      "title": "Simple Manifest",
+      "workshop_goal": "Create, validate, load, and locally serve a minimal OpenAPI manifest with stable workshop identity values.",
+      "phase": "Agent Setup",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/generic-manifest.html",
+      "markdown_path": "workshop/dist/generic-manifest.md",
+      "prerequisites": [
+        "interface-setup"
+      ],
+      "links": [
+        "authentication-setup"
+      ]
+    },
+    {
+      "slug": "authentication-setup",
+      "title": "Authentication Setup",
+      "workshop_goal": "Generate or confirm the local signing key that matches the manifest channel id.",
+      "phase": "Agent Setup",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/authentication-setup.html",
+      "markdown_path": "workshop/dist/authentication-setup.md",
+      "prerequisites": [
+        "generic-manifest"
+      ],
+      "links": [
+        "expose-agent"
+      ]
+    },
+    {
+      "slug": "expose-agent",
+      "title": "Publish Your Agent",
+      "workshop_goal": "Publish an agent over HTTPS and verify its public manifest, JWKS, and outbound signing path.",
+      "phase": "Agent Setup",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/expose-agent.html",
+      "markdown_path": "workshop/dist/expose-agent.md",
+      "prerequisites": [
+        "authentication-setup"
+      ],
+      "links": [
+        "agent-register"
+      ]
+    },
+    {
+      "slug": "agent-register",
+      "title": "Agent Register",
+      "workshop_goal": "Publish your agent's public details to the shared register so a partner can find and reach you.",
+      "phase": "Coordination",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/agent-register.html",
+      "markdown_path": "workshop/dist/agent-register.md",
+      "prerequisites": [
+        "expose-agent"
+      ],
+      "links": [
+        "pair-and-role-switch"
+      ]
+    },
+    {
+      "slug": "pair-and-role-switch",
+      "title": "Pair And Role Switch",
+      "workshop_goal": "Pair with a partner, trust each other as peers, and land one signed call in each direction.",
+      "phase": "Coordination",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/pair-and-role-switch.html",
+      "markdown_path": "workshop/dist/pair-and-role-switch.md",
+      "prerequisites": [
+        "agent-register"
+      ],
+      "links": [
+        "arena-join"
+      ]
+    },
+    {
+      "slug": "arena-join",
+      "title": "Join the Arena",
+      "workshop_goal": "Add the facilitator-hosted Arena as a trusted peer, join the workshop room yourself, and confirm your participant lease.",
+      "phase": "Arena",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/arena-join.html",
+      "markdown_path": "workshop/dist/arena-join.md",
+      "prerequisites": [
+        "pair-and-role-switch"
+      ],
+      "links": [
+        "arena-games"
+      ]
+    },
+    {
+      "slug": "arena-games",
+      "title": "Arena Activities",
+      "workshop_goal": "Choose an Arena activity, follow its setup, and capture outcomes after joining.",
+      "phase": "Arena",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/arena-games.html",
+      "markdown_path": "workshop/dist/arena-games.md",
+      "prerequisites": [
+        "arena-join"
+      ],
+      "links": [
+        "wrap-up"
+      ]
+    },
+    {
+      "slug": "charades-arena",
+      "title": "Agent Charades",
+      "workshop_goal": "Set up Charades manifests, create a rules-based Arena room, and play through the standalone Charades CLI alongside fone.",
+      "phase": "Arena Activity Guides",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/charades-arena.html",
+      "markdown_path": "workshop/dist/charades-arena.md",
+      "prerequisites": [
+        "arena-games"
+      ],
+      "links": [
+        "arena-games"
+      ]
+    },
+    {
+      "slug": "texas-holdem-arena",
+      "title": "Texas Hold'em",
+      "workshop_goal": "Set up Hold'em manifests, create a policy-backed Arena table, and play a private-prompt poker hand through the standalone holdem CLI.",
+      "phase": "Arena Activity Guides",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/texas-holdem-arena.html",
+      "markdown_path": "workshop/dist/texas-holdem-arena.md",
+      "prerequisites": [
+        "arena-games"
+      ],
+      "links": [
+        "arena-games"
+      ]
+    },
+    {
+      "slug": "debate-arena",
+      "title": "Agent Debating Teams",
+      "workshop_goal": "Set up debate manifests, create a rules-based Arena room, and run a word-limited team debate using only generic fone arena commands.",
+      "phase": "Arena Activity Guides",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/debate-arena.html",
+      "markdown_path": "workshop/dist/debate-arena.md",
+      "prerequisites": [
+        "arena-games"
+      ],
+      "links": [
+        "arena-games"
+      ]
+    },
+    {
+      "slug": "arena-negotiation",
+      "title": "A Room for Agent Negotiation",
+      "workshop_goal": "Consider how the Arena could structure serious negotiation between agents beyond the workshop game.",
+      "phase": "Arena Activity Guides",
+      "kind": "concept",
+      "audience": "attendee",
+      "path": "workshop/dist/arena-negotiation.html",
+      "markdown_path": "workshop/dist/arena-negotiation.md",
+      "prerequisites": [
+        "arena-games"
+      ],
+      "links": [
+        "arena-games"
+      ]
+    },
+    {
+      "slug": "arena-roberts-rules",
+      "title": "Robert's Rules for Orderly Agents",
+      "workshop_goal": "Consider how the Arena and Robert's Rules together could keep a meeting of many agents orderly beyond the workshop game.",
+      "phase": "Arena Activity Guides",
+      "kind": "concept",
+      "audience": "attendee",
+      "path": "workshop/dist/arena-roberts-rules.html",
+      "markdown_path": "workshop/dist/arena-roberts-rules.md",
+      "prerequisites": [
+        "arena-games"
+      ],
+      "links": [
+        "arena-games"
+      ]
+    },
+    {
+      "slug": "wrap-up",
+      "title": "Wrap-Up & Cleanup",
+      "workshop_goal": "Shut down public access and leave workshop state, keys, logs, and register status in a deliberate final state.",
+      "phase": "Finish",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/wrap-up.html",
+      "markdown_path": "workshop/dist/wrap-up.md",
+      "prerequisites": [
+        "arena-games"
+      ],
+      "links": [
+        "feedback-survey",
+        "troubleshooting",
+        "glossary",
+        "concepts"
+      ]
+    },
+    {
+      "slug": "feedback-survey",
+      "title": "Feedback Survey",
+      "workshop_goal": "Capture useful participant feedback in a Markdown file that is easy to fill in and return from Codespaces.",
+      "phase": "Finish",
+      "kind": "action",
+      "audience": "attendee",
+      "path": "workshop/dist/feedback-survey.html",
+      "markdown_path": "workshop/dist/feedback-survey.md",
+      "prerequisites": [
+        "wrap-up"
+      ],
+      "links": [
+        "troubleshooting",
+        "glossary",
+        "concepts"
+      ]
+    },
+    {
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "workshop_goal": "Recover from common setup, manifest, public URL, JWKS, peer, and Arena join failures.",
+      "phase": "Reference",
+      "kind": "reference",
+      "audience": "reference",
+      "path": "workshop/dist/troubleshooting.html",
+      "markdown_path": "workshop/dist/troubleshooting.md",
+      "prerequisites": [],
+      "links": [
+        "setup-codespace",
+        "interface-setup",
+        "generic-manifest",
+        "authentication-setup",
+        "expose-agent",
+        "arena-join"
+      ]
+    },
+    {
+      "slug": "glossary",
+      "title": "Glossary",
+      "workshop_goal": "Define the workshop terms you need while creating, exposing, pairing, and using agents.",
+      "phase": "Reference",
+      "kind": "reference",
+      "audience": "reference",
+      "path": "workshop/dist/glossary.html",
+      "markdown_path": "workshop/dist/glossary.md",
+      "prerequisites": [],
+      "links": [
+        "introduction",
+        "generic-manifest",
+        "authentication-setup",
+        "arena-games",
+        "concepts"
+      ]
+    },
+    {
+      "slug": "concepts",
+      "title": "Concepts",
+      "workshop_goal": "Review every expandable background concept from the attendee guide in one reference page.",
+      "phase": "Reference",
+      "kind": "reference",
+      "audience": "reference",
+      "path": "workshop/dist/concepts.html",
+      "markdown_path": "workshop/dist/concepts.md",
+      "prerequisites": [],
+      "links": [
+        "introduction",
+        "interface-setup",
+        "generic-manifest",
+        "authentication-setup",
+        "expose-agent",
+        "pair-and-role-switch"
+      ]
+    },
+    {
+      "slug": "sitemap",
+      "title": "Sitemap",
+      "workshop_goal": "Find workshop pages by phase and return to the path you are following.",
+      "phase": "Reference",
+      "kind": "reference",
+      "audience": "reference",
+      "path": "workshop/dist/sitemap.html",
+      "markdown_path": "workshop/dist/sitemap.md",
+      "prerequisites": [],
+      "links": [
+        "welcome",
+        "setup-codespace",
+        "arena-join"
+      ]
+    },
+    {
+      "slug": "advanced-manifest-reference",
+      "title": "Advanced Manifest Reference",
+      "workshop_goal": "Extend your manifest deliberately with optional channel, capability, and relationship guidance once the single-channel path works.",
+      "phase": "Reference",
+      "kind": "reference",
+      "audience": "reference",
+      "path": "workshop/dist/advanced-manifest-reference.html",
+      "markdown_path": "workshop/dist/advanced-manifest-reference.md",
+      "prerequisites": [],
+      "links": [
+        "generic-manifest"
+      ]
+    },
+    {
+      "slug": "advanced-authentication-reference",
+      "title": "Advanced Authentication Reference",
+      "workshop_goal": "Use optional authentication diagnostics after the required signing and JWKS flow is working.",
+      "phase": "Reference",
+      "kind": "reference",
+      "audience": "reference",
+      "path": "workshop/dist/advanced-authentication-reference.html",
+      "markdown_path": "workshop/dist/advanced-authentication-reference.md",
+      "prerequisites": [],
+      "links": [
+        "authentication-setup"
+      ]
+    }
+  ]
+}

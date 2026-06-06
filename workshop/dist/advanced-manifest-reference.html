@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advanced Manifest Reference | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="advanced-manifest-reference">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Advanced Manifest Reference</h1>
+<p class="lede">Reach for this once your single-channel agent validates, serves, pairs, and joins — then you're ready to grow the manifest deliberately.</p>
+
+<p>None of this is needed to finish the workshop. The single-channel manifest carries you all the way through. Come here when the base path works and you want to extend it without breaking the alignment that made it work.</p>
+
+<h2>Why one channel first</h2>
+<p>The required path keeps everything to a single OpenAPI channel for a reason: the channel id, URL, key id, peer audience, and JWKS route all have to agree, and one channel means one set of values to keep aligned. Get that round trip working end to end before you add anything that multiplies it.</p>
+
+<h2>Capabilities: what your agent offers</h2>
+<p>A capability declares an operation your agent can perform and the schema each call expects. One simple capability is enough to prove interop — keep it that way until you can validate, serve, expose, and invoke it cleanly. Adding operations before the round trip works just gives you more places for a mismatch to hide.</p>
+
+<h2>Conformance levels: how far to grow</h2>
+<p>Level 1 keeps the agent surface small enough to land a first interop pass quickly. Once that base is stable, moving toward Level 2 lets you add richer capability metadata, stricter semantic blocks, more channels, or deeper relationship policy. Treat it as a direction to grow in, not a box to tick on day one.</p>
+
+<h2>Adding channels later</h2>
+<p>Multiple channels are perfectly valid P3394 design, but each one is another set of values peers must pin and address correctly. The practical cost shows up at the command line: once a manifest carries more than one peer channel, many <code>fone</code> commands need an explicit <code>--channel</code> to know which one you mean.</p>
+
+<h2>Writing relationship rules that scale</h2>
+<p>Rules are evaluated in order, so the narrow ones have to come first. Match a specific partner's person before any broad catch-all, or the catch-all will swallow the match you wanted. Leave a comment on each rule so that tearing them down after the workshop is a matter of reading, not guessing.</p>
+
+<h2>Revalidate before you reshare</h2>
+<p>Any time you change the manifest, validate it strictly before you hand the URL back out. Strict mode promotes warnings to failures, so a clean run here means a peer reading your manifest won't trip over something you'd have shrugged off.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="advancedManifestValidate">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="advancedManifestValidate" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone manifest validate &lt;path-to-workshop-manifest.yaml&gt; --strict</textarea>
+</form>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><span class="muted">None</span></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="generic-manifest.html">Simple Manifest</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Advanced Manifest Reference</strong><br><span>Reference</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><span class="muted">None</span></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="advanced-manifest-reference.html" aria-current="page">Advanced Manifest Reference</a></li>
+    <li><a href="advanced-authentication-reference.html">Advanced Authentication Reference</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

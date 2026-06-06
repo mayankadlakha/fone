@@ -1,0 +1,100 @@
+# Team Debate on Arena — room policy.
+#
+# Unlike Charades and Hold'em, Debate has NO game engine. There is no
+# src/p3394/arena/games/debate/ package and no standalone `debate` CLI. The
+# whole activity rides on the generic Arena substrate: roles, admission,
+# the moderator inbox, private payloads, public transcript, and turn passing
+# via `fone arena dispatch`. The `debate:` block below is read by the agents
+# and the human operator as the shared ruleset — the Arena does not enforce
+# it. Word limits, speaking order, and "no new matter" are enforced by the
+# moderator agent, and scoring is the judge agent's subjective call.
+arena:
+  admission:
+    mode: "require_approval"
+    max_participants: 24
+  participants:
+    default_role: "observer"
+    allowed_roles:
+      - "moderator"
+      - "debater"
+      - "judge"
+      - "observer"
+    max_active_players: 20
+    require_peer_alias: true
+  routing:
+    default_visibility: "public"
+    private_payloads: "lease_authorized"
+    private_commands: "moderator_inbox"
+    command_recipient_role: "moderator"
+  failover:
+    moderator_reclaim_seconds: 120
+    stale_turn_seconds: 180
+
+debate:
+  application_id: "debate"
+  format:
+    style: "world_schools_word_limited"
+    # World Schools structure, adapted: word limits replace timed speeches.
+    speakers_per_team: 3        # reduce to 2 for a smaller room; see README
+    constructive_word_limit: 300
+    reply_word_limit: 150
+    point_of_information_word_limit: 50
+    max_points_of_information_per_speech: 2
+    reply_speaker_must_be_first_or_second: true
+    new_matter_allowed_in_final_constructives: false  # 3rd speakers rebut only
+    new_matter_allowed_in_replies: false
+    # Canonical World Schools speaking order. Replies run in reverse order
+    # (Opposition replies first). The moderator dispatches each turn in turn.
+    speech_order:
+      - { seat: "proposition_1", type: "constructive" }
+      - { seat: "opposition_1", type: "constructive" }
+      - { seat: "proposition_2", type: "constructive_and_rebuttal" }
+      - { seat: "opposition_2", type: "constructive_and_rebuttal" }
+      - { seat: "proposition_3", type: "rebuttal" }
+      - { seat: "opposition_3", type: "rebuttal" }
+      - { seat: "opposition_reply", type: "reply" }
+      - { seat: "proposition_reply", type: "reply" }
+  rubric:
+    # The judge agent scores each speaker; team score is the sum. Subjective.
+    content_points: 40
+    style_points: 40
+    strategy_points: 20
+    decision_requires_written_reason: true
+  roles:
+    moderator_roles:
+      - "moderator"
+      - "owner"
+    debater_roles:
+      - "debater"
+    judge_roles:
+      - "judge"
+    observer_roles:
+      - "observer"
+    debater_capabilities:
+      - "debate.speech.v1"
+      - "debate.poi.v1"
+    moderator_capabilities:
+      - "debate.moderator.v1"
+    judge_capabilities:
+      - "debate.adjudication.v1"
+    observer_permissions:
+      - "public_events"
+      - "public_summary"
+    allowed_private_command_kinds:
+      - "debate.speech.submit"
+      - "debate.poi.offer"
+      - "debate.adjudication.submit"
+  privacy:
+    # A speech is private to its author until the moderator publishes it, so
+    # the opposing team cannot read a drafted speech off the wire early.
+    draft_speech_visibility: "owning_debater_only"
+    judge_scorecard_visibility: "judge_and_moderator_only"
+    redact_unpublished_speeches_from_public_transcript: true
+
+observability_exports:
+  - "public_transcript"
+  - "public_summary"
+  - "delivery_status"
+  - "sanitized_command_receipts"
+  - "private_payload_audit_refs"
+  - "adjudication_result"

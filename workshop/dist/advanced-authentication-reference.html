@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Advanced Authentication Reference | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="advanced-authentication-reference">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Advanced Authentication Reference</h1>
+<p class="lede">Reach for this once the signing and JWKS flow already works and you want to understand or debug what's underneath it.</p>
+
+<p>Nothing here is required to finish the workshop. The signing-and-pairing path stands on its own. Come back when a call fails in a way you want to explain, or when you're curious how the trust actually holds together.</p>
+
+<h2>Federated identity</h2>
+<p>Your agent authenticates without ever handing out a bearer token. It signs short-lived assertions with a local key, and a peer verifies them against your published public key. There's no shared secret to leak and no central login server to trust. The peer entry records this as the <code>private_key_jwt</code> auth kind, and once a call lands, your peer's relationship rules decide what your principal claims are allowed to do.</p>
+
+<h2>Why the pin comes from the served bytes</h2>
+<p>The JWKS pin is a SHA-256 hash of the exact bytes your <code>/.well-known/jwks.json</code> endpoint returns.</p>
+<div class="callout callout-warning">
+  <p><strong>Pin from the served bytes, not the exported file.</strong> The file you export locally carries the same keys but can differ in whitespace or key order, so its hash won't match what a peer computes from the live response.</p>
+</div>
+
+<h2>How a signed call actually works</h2>
+<p>You set this up once, on the peer entry — <code>fone peers add &lt;alias&gt; --auth private_key_jwt --signing-channel &lt;your-channel-id&gt; --jwks-pin &lt;hash&gt;</code>. From then on, <code>fone invoke &lt;manifest&gt; --peer &lt;alias&gt;</code> signs each assertion with your active key for that signing channel. The peer checks the signature against your served JWKS and confirms the document still matches the pin it recorded. If both hold, the call is authenticated; whether it's <em>authorised</em> is a separate question its relationship rules answer.</p>
+
+<h2>What the failure codes are telling you</h2>
+<ul>
+  <li><code>JWKS-PIN-MISMATCH</code>: the hash of the served JWKS no longer matches the pin your peer recorded. Either the keys changed, or the pin was taken from an exported file instead of the served bytes.</li>
+  <li><code>KEYS-MISSING</code>: the served JWKS route has no active key for the manifest's OpenAPI channel id. Usually the key was generated under a different channel id than the manifest advertises.</li>
+  <li><code>FEDERATED-UNKNOWN-ISS</code>: the issuer, audience, channel id, or peer record doesn't line up with what the receiver expects.</li>
+  <li><code>NO-RULE-MATCH</code>: the signature checked out, but no relationship rule maps the caller's principal to anything it's allowed to do. This is an authorisation gap, not an authentication one.</li>
+</ul>
+
+<h2>Diagnostics</h2>
+<p>Work outward from your own key. Confirm the key exists, then confirm the live endpoint serves it and compute the hash a peer would actually pin, then check that your principal resolves to a relationship.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="advancedAuthDiagnostics">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="advancedAuthDiagnostics" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone keys list --channel &lt;attendee-channel-id&gt;
+curl -fsS &lt;public-url&gt;/.well-known/jwks.json -o /tmp/served-jwks.json
+shasum -a 256 /tmp/served-jwks.json
+uv run fone relationships test "&lt;person&gt;" "workshop" "operator"</textarea>
+</form>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><span class="muted">None</span></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="authentication-setup.html">Authentication Setup</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Advanced Authentication Reference</strong><br><span>Reference</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><span class="muted">None</span></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="advanced-manifest-reference.html">Advanced Manifest Reference</a></li>
+    <li><a href="advanced-authentication-reference.html" aria-current="page">Advanced Authentication Reference</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

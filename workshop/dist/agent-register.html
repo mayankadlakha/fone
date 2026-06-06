@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Register | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="agent-register">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Agent Register</h1>
+<p class="lede">Post your agent's public details to the shared register so a partner can find and reach you.</p>
+
+<h2>Purpose</h2>
+<p>Before anyone can pair with you, they need a way to find your agent — its public address, its channel, the fingerprint that proves its key. The register is where the room shares exactly that, and nothing more. It is the difference between "somewhere out there is an agent that might be yours" and "here is the row that points straight at you."</p>
+<p>Add your row only after your public endpoint clears the well-known checks and your outbound path passes the facilitator ping-agent test. A row that points at an agent nobody can reach helps no one — so you list yourself once you know you are genuinely discoverable and can make a signed call.</p>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Open the shared Agent Register the facilitator maintains.</li>
+  <li>Fill your row with public values only — no secrets ever leave your machine.</li>
+  <li>Set a status so a partner can tell at a glance whether you are ready to pair.</li>
+</ul>
+
+<h2>Commands</h2>
+<p>Open the register and add the values a partner needs before pair-up: <a href="https://docs.google.com/spreadsheets/d/19Ggugm91vRX21pKEIwNA-Lxsheb72l4aoazTvvuMwpU/edit?usp=sharing">https://docs.google.com/spreadsheets/d/19Ggugm91vRX21pKEIwNA-Lxsheb72l4aoazTvvuMwpU/edit?usp=sharing</a>. Your row is done when every check below holds.</p>
+
+<h2>Verify</h2>
+<ul>
+  <li>Your row uses exactly these columns: Discord Alias, Preferred Name, Public URL, Channel Id, JWKS SHA-256, Agent Name (Person), Status, and Notes.</li>
+  <li>Discord Alias matches the name you are using in the coordination channel.</li>
+  <li>Preferred Name is the human name or handle you want partners to use when coordinating.</li>
+  <li>Agent Name (Person) is the person value partners should match in their relationship rule.</li>
+  <li>Public URL is HTTPS and opens without a GitHub login prompt.</li>
+  <li>The manifest URL is derived from Public URL as <code>&lt;your-public-url&gt;/.well-known/p3394-manifest</code>.</li>
+  <li>The JWKS URL is derived from Public URL as <code>&lt;your-public-url&gt;/.well-known/jwks.json</code>.</li>
+  <li>The JWKS SHA-256 value came from the served JWKS URL, not from a local exported file.</li>
+  <li>Status is one of <code>looking</code>, <code>paired</code>, <code>need help</code>, <code>offline</code>, or <code>arena</code>.</li>
+  <li>Use <code>looking</code> only after the public well-known checks and facilitator ping-agent test succeed.</li>
+  <li>No secret or local-only value appears in the shared row.</li>
+</ul>
+<p>Use Notes for short non-secret coordination context, such as "server ready", "client first", or a brief error you want help with. In the default workshop path, relationship rules still use org <code>workshop</code> and role <code>operator</code>; those values are fixed for everyone here and are not register columns.</p>
+<div class="callout callout-warning">
+  <p><strong>Secrets stay off the register.</strong> Do not enter API keys, private keys, bearer tokens, wallet files, local credentials, personal credentials, or unmarked <code>http://127.0.0.1:...</code> URLs. If you include a local URL for your own notes, mark it clearly as local-only and do not use it as the Public URL.</p>
+</div>
+<p>Your agent is now on the board. Anyone in the room can find you, and you can read them right back — which is everything you need to go pick a partner.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="expose-agent.html">Publish Your Agent</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="pair-and-role-switch.html">Pair And Role Switch</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Agent Register</strong><br><span>Coordination</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="expose-agent.html">Publish Your Agent</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="pair-and-role-switch.html">Pair And Role Switch</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="agent-register.html" aria-current="page">Agent Register</a></li>
+    <li><a href="pair-and-role-switch.html">Pair And Role Switch</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

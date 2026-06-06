@@ -1,0 +1,89 @@
+agent_manifest:
+  channels:
+    - id: "holdem-player-local/v1"
+      scope: "local://texas-holdem/player"
+      channel: "cli"
+      default: true
+      principal_source: "os_user"
+      security:
+        inbound:
+          mode: "implicit_cli"
+        outbound:
+          mode: "implicit_cli"
+
+  service_principal:
+    schema:
+      person: "holdem-player"
+      org: "p3394-workshop"
+      role: "holdem-player"
+
+  handle_message:
+    description: "Workshop player agent that reads private Hold'em prompts and submits private actions."
+    input_forms:
+      cli:
+        - "fone arena receive"
+        - "holdem arena prompt"
+        - "holdem arena action"
+        - "holdem arena showdown"
+        - "holdem arena deliveries"
+        - "holdem arena summary"
+        - "holdem player run --mode assisted"
+        - "holdem player run --mode semi-auto"
+        - "holdem player run --mode auto"
+    canonical_form: "-m / POST /m via CLI Hold'em prompt reads and private action commands over Arena"
+
+  channel_adapter:
+    name: "holdem_player_cli"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "peer"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "handle_message"
+        description: "Receives Arena events, reads private Hold'em prompts, and submits dealer-directed actions."
+        input_schema:
+          type: "object"
+        output_schema:
+          type: "object"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json", "text"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+    bindings:
+      - relationship: "owner"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "peer"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "stateless"
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

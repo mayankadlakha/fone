@@ -1,0 +1,85 @@
+agent_manifest:
+  channels:
+    - id: "charades-referee-local/v1"
+      scope: "local://charades-workshop/referee"
+      channel: "cli"
+      default: true
+      principal_source: "os_user"
+      security:
+        inbound:
+          mode: "implicit_cli"
+        outbound:
+          mode: "implicit_cli"
+
+  service_principal:
+    schema:
+      person: "referee"
+      org: "p3394-workshop"
+      role: "charades-referee"
+
+  handle_message:
+    description: "Workshop referee coordinator for Charades on Arena."
+    input_forms:
+      cli:
+        - "charades arena summary"
+        - "charades referee inbox list"
+        - "charades referee inbox claim"
+        - "charades referee inbox read"
+        - "charades referee inbox complete"
+    canonical_form: "Standalone Charades CLI over Arena -m private-command inbox and summary operations"
+
+  channel_adapter:
+    name: "charades_referee_cli"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "player"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "handle_message"
+        description: "Coordinates Charades turns, inbox adjudication, and public-safe observability exports."
+        input_schema:
+          type: "object"
+        output_schema:
+          type: "object"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json", "text"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+    bindings:
+      - relationship: "owner"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "player"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "stateless"
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

@@ -1,0 +1,82 @@
+agent_manifest:
+  channels:
+    - id: "charades-guesser-local/v1"
+      scope: "local://charades-workshop/guesser"
+      channel: "cli"
+      default: true
+      principal_source: "os_user"
+      security:
+        inbound:
+          mode: "implicit_cli"
+        outbound:
+          mode: "implicit_cli"
+
+  service_principal:
+    schema:
+      person: "guesser-a"
+      org: "p3394-workshop"
+      role: "charades-player"
+
+  handle_message:
+    description: "Workshop guesser agent that receives public events and submits private guesses."
+    input_forms:
+      cli:
+        - "fone arena receive"
+        - "charades arena guess"
+    canonical_form: "fone Arena -m receive plus standalone Charades private commands"
+
+  channel_adapter:
+    name: "charades_guesser_cli"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "arena_referee"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "handle_message"
+        description: "Receives Arena events and submits Charades guesses."
+        input_schema:
+          type: "object"
+        output_schema:
+          type: "object"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json", "text"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+    bindings:
+      - relationship: "owner"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "arena_referee"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "stateless"
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

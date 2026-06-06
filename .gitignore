@@ -1,0 +1,113 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+!workshop/dist/
+!workshop/dist/**
+*.egg-info/
+*.egg
+
+# Virtualenv / uv
+.venv/
+.env
+.env.*
+!.env.example
+
+# Testing / type-checking caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.code-workspace
+
+# Backup / scratch files
+*.bak
+*.orig
+*.rej
+tmp-*
+backup/
+
+# Local copy of the IEEE P3394 draft spec — not redistributed in this repo
+P3394-v0.9.0-Draft-Spec.md
+MASTER-PLAN.md
+
+# Claude Code local overrides
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+
+
+# Phase 9 — sidecar JSON reports written by `agent-cli-cmd conform`
+# (default behaviour when --json is not passed).  Never check these in.
+conformance-report-*.json
+
+# Phase 10 — runtime directories created by the reference exemplars.
+# Pre-landed at the orchestrator scaffold step (plan A13 / §6 step 7) so
+# sub-agent test runs during sequential dispatch cannot accidentally stage
+# them.  ``.session-state/`` is the per-exemplar SQLite session-store
+# directory (A19); ``.workspace/`` is the §4 worked-example shared working
+# directory (memory_pointers reference).
+examples/.session-state/
+examples/.workspace/
+.lexibrary/index.db
+.lexibrary/index.db-wal
+.lexibrary/index.db-shm
+.lexibrary/symbols.db
+.lexibrary/symbols.db-wal
+.lexibrary/symbols.db-shm
+.lexibrary/tmp/
+.lexibrary/lexictl.log
+**/.aindex
+**/.iwh
+.p3394/
+.p3394-ping-test/
+
+# Docker workshop local deployment. Keep committed templates under
+# workshop/templates/agent-deployment/.
+/agent-deployment/
+agent-deployment/secrets.env
+agent-deployment/state/
+agent-deployment/workspace/.p3394/
+!workshop/templates/agent-deployment/workspace/.p3394/
+!workshop/templates/agent-deployment/workspace/.p3394/peers/
+!workshop/templates/agent-deployment/workspace/.p3394/peers/.gitkeep
+
+# Local Arena host deployment files. Keep committed examples under
+# workshop/templates/arena-host/.
+/arena-deployment/
+arena-deployment/principals.yaml
+arena-deployment/relationships.yaml
+arena-deployment/*.db
+arena-deployment/*.db-shm
+arena-deployment/*.db-wal
+arena-deployment/server.secret
+
+docs/p3394-v1-standard-feedback.md
+docs/conformance/*.json
+workshop/facilitator-notes.md
+positioning.md
+plan/phase-16-a2a-reference-agent.md
+docs/p3394-vs-a2a-comparison.md
+workshop/event-description.md
+workshop/event-description-backup.md
+workshop/voice-pass-orchestrator.md
+workshop/style.md
+workshop/arena-workshop-assessment.md
+workshop/arena-workshop-next-steps-implementation-plan.md
+workshop/heading-structure-proposal.md
+workshop/TODO.md
+manifests/personal-assistant.yaml
+manifests/test-agent.yaml

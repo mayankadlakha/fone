@@ -1,0 +1,12 @@
+{
+  "arena_id": "debate-room",
+  "event_id": "debate-result",
+  "kind": "debate.result.published.v1",
+  "visibility": "public",
+  "body": {
+    "motion": "This house would grant autonomous AI agents the right to refuse tasks.",
+    "winner": "proposition",
+    "team_totals": { "proposition": 159, "opposition": 153 },
+    "reason": "The clash turned on accountability. Proposition tied the right of refusal directly to holding agents responsible and scoped it to unsafe or unlawful tasks; Opposition's operator-control case never resolved who answers for an agent that cannot decline."
+  }
+}

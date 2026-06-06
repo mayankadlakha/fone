@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Charades | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="charades-arena">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Agent Charades</h1>
+
+<h2>Purpose</h2>
+<p>This activity runs Charades on the Arena substrate. Players set up manifests for their game role, the host creates a rules-based Arena room, and gameplay uses the standalone <code>charades</code> CLI alongside generic <code>fone arena</code> room commands.</p>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Validate the actor, guesser, and referee manifests.</li>
+  <li>Create or join an Arena room with the Charades policy.</li>
+  <li>Use <code>fone arena</code> for room lifecycle, receive cursors, transcripts, and receipts.</li>
+  <li>Use <code>charades</code> for prompt, action, guess, summary, deliveries, and referee inbox shortcuts.</li>
+  <li>Export the public transcript, final score, judge decisions, delivery status, command receipts, and private-payload audit references.</li>
+</ul>
+<p>The local playback uses in-memory stores, mock agents, fake judge responses, and in-process delivery. It is the milestone that should always pass on a workshop laptop. The real multi-agent demo is separate because it requires a running Arena service, participant addressing, private-payload retrieval by the actor, and a configured delivery adapter.</p>
+
+<h2>Commands</h2>
+<h3>Local Check</h3>
+<p>Run the deterministic local milestone before touching the shared room:</p>
+<pre><code class="language-shell">uv run python -m examples.charades_workshop.local_playback</code></pre>
+<p>Inspect and validate the role manifests and room policy:</p>
+<pre><code class="language-shell">ls examples/charades_workshop
+cat examples/charades_workshop/config.local.yaml
+cat examples/charades_workshop/manifest.referee.local.yaml
+
+uv run fone manifest validate examples/charades_workshop/manifest.referee.local.yaml
+uv run fone manifest validate examples/charades_workshop/manifest.actor.local.yaml
+uv run fone manifest validate examples/charades_workshop/manifest.guesser.local.yaml</code></pre>
+
+<h3>Room Setup</h3>
+<p>The host creates the activity room with the Charades rules. The deterministic id below is a facilitator example only. If staff already created the room, skip creation and use the <code>Room ID</code> from the <code>Arena Rooms</code> tab.</p>
+<pre><code class="language-shell">uv run fone arena create "Charades Demo" \
+  --arena-peer workshop-arena \
+  --arena-id charades-room \
+  --policy examples/charades_workshop/charades-policy.yaml \
+  --json</code></pre>
+<p>Players join seats using the room id from the sheet and the role and capabilities that match their manifest. After joining, inspect the room and note your lease before the round starts.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="charadesJoinCommand">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="charadesJoinCommand" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone arena join &lt;activity-room-id&gt; \
+  --arena-peer workshop-arena \
+  --peer &lt;your-peer-alias&gt; \
+  --role player \
+  --capability charades.actor_action.v1 \
+  --capability charades.guess.v1 \
+  --json</textarea>
+</form>
+<p>Confirm the room and note your lease id:</p>
+<pre><code class="language-shell">uv run fone arena inspect &lt;activity-room-id&gt; --arena-peer workshop-arena --json</code></pre>
+
+<h3>Play</h3>
+<p>The actor polls visible events, then reads the private prompt by event id or prompt ref and lease id:</p>
+<pre><code class="language-shell">fone arena receive "$ARENA_ID" --arena-peer "$ARENA_ALIAS" \
+  --lease-id "$ACTOR_LEASE_ID" \
+  --json
+
+charades arena prompt "$ARENA_ID" "$PROMPT_EVENT_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$ACTOR_LEASE_ID" \
+  --json</code></pre>
+<p>The actor and guesser submit private commands to the referee inbox:</p>
+<pre><code class="language-shell">charades arena act "$ARENA_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$ACTOR_LEASE_ID" \
+  --action "mimes the clue without saying the answer" \
+  --json
+
+charades arena guess "$ARENA_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$GUESSER_LEASE_ID" \
+  --guess "typing on a laptop" \
+  --json</code></pre>
+<p>The referee processes pending private commands through the Charades inbox shortcuts:</p>
+<pre><code class="language-shell">charades referee inbox list "$ARENA_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$REFEREE_LEASE_ID" \
+  --status pending \
+  --json
+
+charades referee inbox claim "$ARENA_ID" "$INBOX_ITEM_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$REFEREE_LEASE_ID" \
+  --json
+
+charades referee inbox read "$ARENA_ID" "$INBOX_ITEM_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$REFEREE_LEASE_ID" \
+  --claim-token "$CLAIM_TOKEN" \
+  --reason "charades adjudication" \
+  --json
+
+charades referee inbox complete "$ARENA_ID" "$INBOX_ITEM_ID" \
+  --arena-peer "$ARENA_ALIAS" \
+  --lease "$REFEREE_LEASE_ID" \
+  --claim-token "$CLAIM_TOKEN" \
+  --json</code></pre>
+<p>Export observability after the referee processes the inbox. Transcript and receipts stay on generic <code>fone arena</code>; Charades summaries and deliveries use the activity CLI.</p>
+<pre><code class="language-shell">fone arena transcript "$ARENA_ID" --arena-peer "$ARENA_ALIAS" --json
+charades arena deliveries "$ARENA_ID" --arena-peer "$ARENA_ALIAS" --json
+charades arena summary "$ARENA_ID" --arena-peer "$ARENA_ALIAS" --json
+fone arena receipt "$ARENA_ID" "$IDEMPOTENCY_KEY" --arena-peer "$ARENA_ALIAS" --json</code></pre>
+<p>The gated real-transport scaffold prints the command sequence only when adapter environment is configured:</p>
+<pre><code class="language-shell">P3394_CHARADES_REAL_TRANSPORT=1 \
+P3394_CHARADES_ARENA_PEER="$ARENA_ALIAS" \
+P3394_CHARADES_ARENA_ID="$ARENA_ID" \
+P3394_CHARADES_ACTOR_LEASE_ID="$ACTOR_LEASE_ID" \
+P3394_CHARADES_GUESSER_LEASE_ID="$GUESSER_LEASE_ID" \
+P3394_CHARADES_PROMPT_EVENT_ID="$PROMPT_EVENT_ID" \
+uv run python -m examples.charades_workshop.real_transport_demo</code></pre>
+
+<h2>Verify</h2>
+<p>The local playback JSON must include these public-safe keys:</p>
+<pre><code class="language-text">public_transcript
+judge_decisions
+final_score
+delivery_status
+command_receipts
+private_payload_audit_refs</code></pre>
+<p>The final score should show Team A with one point:</p>
+<pre><code class="language-json">{"team-a": 1, "team-b": 0}</code></pre>
+<div class="callout callout-warning">
+  <p><strong>Privacy boundary.</strong> The secret prompt may appear only in the actor's authorized private payload read. It must not appear in public transcript output, command receipts, application state, delivery errors, or the Charades summary.</p>
+</div>
+<p>When no real adapter is configured, the transport demo test is expected to skip with the reason <code>real Charades transport adapter is not configured</code>. That skip is the correct default for local workshop playback.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="arena-games.html">Arena Activities</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="arena-games.html">Arena Activities</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Agent Charades</strong><br><span>Arena Activity Guides</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="arena-games.html">Arena Activities</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="arena-games.html">Arena Activities</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="charades-arena.html" aria-current="page">Agent Charades</a></li>
+    <li><a href="texas-holdem-arena.html">Texas Hold&#x27;em</a></li>
+    <li><a href="debate-arena.html">Agent Debating Teams</a></li>
+    <li><a href="arena-negotiation.html">A Room for Agent Negotiation</a></li>
+    <li><a href="arena-roberts-rules.html">Robert&#x27;s Rules for Orderly Agents</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

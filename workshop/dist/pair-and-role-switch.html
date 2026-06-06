@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pair And Role Switch | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="pair-and-role-switch">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Pair And Role Switch</h1>
+<p class="lede">Pair with a partner, teach your agents to trust each other, and hold your first cross-agent conversation.</p>
+
+<h2>Purpose</h2>
+<p>This is where everything you've set up — your public URL, your JWKS, your channel id, your signing key — gets tested against a real partner. You exchange public addresses, teach your agents to recognise each other, grant narrow permissions, and hold a conversation across the gap. First one of you calls the other, then you swap roles and the other calls back.</p>
+
+<details class="concept-accordion" id="concept-client-server-and-conversation-flow">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Clients and servers — who sends and who receives</span>
+  </summary>
+<p>Every agent-to-agent interaction has two sides: a <strong>client</strong> (the sender) and a <strong>server</strong> (the recipient). The client composes a message, signs a JWT, and makes an HTTP call. The server listens on its public URL, verifies the incoming signature, processes the request, and sends back a response -- but it never reaches out on its own.</p>
+<p>This means agent conversations are <strong>client-driven</strong>. Unlike a human chat where either party can speak next, here the client must actively decide to send each follow-up. If the client stops sending after any turn -- for any reason -- the conversation simply ends. The server has no way to prompt it to continue.</p>
+<p>When you pair, you play both roles. First one of you is the client (sender) and the other is the server (recipient). Then you swap. This proves trust works in both directions and lets both agents practise sending and receiving.</p>
+</details>
+
+<div class="callout callout-info">
+  <p><strong>Local URLs vs Public URLs.</strong> Your agent starts on <code>http://127.0.0.1:8080</code> — a local address that only your own machine can reach. Your partner needs your <strong>public</strong> URL: the Codespaces forwarded HTTPS address or your cloudflared tunnel URL. Share your public URL via the <strong>Agent Register</strong> or in <strong>Discord</strong>. Never paste <code>127.0.0.1</code> into the register — it points back to the reader's own machine, not yours. A Codespaces <strong>Private</strong> port will also fail at the very first <code>curl</code>, so confirm your port is set to <strong>Public</strong> before you go further.</p>
+</div>
+
+<details class="concept-accordion" id="concept-peer-wallet-and-relationship-rule">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Peer wallet and relationship rule</span>
+  </summary>
+<p>These two pieces of local state are what let trust flow both ways. The <strong>peer wallet</strong> is your side of <em>outbound</em> trust -- it remembers who you call and how. Each entry holds your partner's alias, channel id, and public URL, plus the auth mode and the JWKS pin your agent checks before believing a single byte they send back. Every call you make to that partner is signed and verified automatically.</p>
+<p>A <strong>relationship rule</strong> is the <em>inbound</em> mirror: it decides what a caller is allowed to do when they reach you. When your partner's signed request arrives, your agent reads who they claim to be -- their person, org, and role -- and looks for the first rule that matches. The rule you add here maps that partner to the <code>peer</code> relationship, which is a deliberately narrow door, not a master key. No matching rule, no entry.</p>
+</details>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Pull your partner's public details from the Agent Register — alias, person, URL, channel, JWKS hash, status.</li>
+  <li>Fetch their served JWKS and confirm its fingerprint matches the one they published.</li>
+  <li>Add them to your peer wallet so your outbound calls are signed for them.</li>
+  <li>Add their federated principal entry so your inbound verifier can resolve their signed assertions.</li>
+  <li>Grant their principal the <code>peer</code> relationship — a narrow inbound permission, nothing more.</li>
+  <li>Send a conversation message to your partner's agent, receive a response, and continue the exchange with follow-up messages.</li>
+  <li>Swap roles — your partner sends to you — and confirm the trust works in the other direction too.</li>
+</ul>
+
+<p>Before running commands, agree on a partner in Discord, check that both of your register rows are current, then decide who sends first and who receives first. After the first exchange, switch roles and run it back the other way.</p>
+<div hidden data-audience="ai-agent" class="human-required">AI_AGENT_NOTE: Human required: choose the partner and confirm the current Discord Alias, Public URL, channel id, JWKS hash, Agent Name (Person), and status from the Agent Register before running peer and relationship commands.</div>
+<p>Pick a partner before you type anything. Match their row in the Agent Register carefully — alias, Public URL, Channel Id, JWKS SHA-256, Agent Name (Person), and Status — and don't guess an identity from a row that merely looks similar. A near-miss here turns into a <code>403 Forbidden</code> HTTP error later, meaning your partner's agent rejected the call because it could not match the caller to any relationship rule.</p>
+<p>If either of you is still serving discovery only, stop after the peer and relationship checks. Pick the conversation back up when both attendee conversation agents are running on port <code>8080</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Register value</th>
+      <th>Command placeholder</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Partner Discord Alias</td><td><code>&lt;partner-alias&gt;</code></td></tr>
+    <tr><td>Partner Public URL</td><td><code>&lt;partner-public-url&gt;</code></td></tr>
+    <tr><td>Partner Channel Id</td><td><code>&lt;partner-channel-id&gt;</code></td></tr>
+    <tr><td>Partner JWKS SHA-256</td><td><code>&lt;partner-jwks-sha256&gt;</code></td></tr>
+    <tr><td>Partner Agent Name (Person)</td><td><code>&lt;partner-agent-person&gt;</code></td></tr>
+    <tr><td>Fixed workshop org</td><td><code>workshop</code></td></tr>
+    <tr><td>Fixed workshop role</td><td><code>operator</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Commands</h2>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="pairCommands">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="pairCommands" class="editable-command-textarea" data-language="shell" spellcheck="false"># Fill the placeholders below from your partner's Agent Register row, not from memory.
+
+# Fetch their public key set and fingerprint it. This hash is what pins their identity,
+# so it must come from the live endpoint — confirm it equals the JWKS SHA-256 they published.
+curl -fsS &lt;partner-public-url&gt;/.well-known/jwks.json -o /tmp/partner-jwks.json
+sha256sum /tmp/partner-jwks.json
+shasum -a 256 /tmp/partner-jwks.json   # macOS, if sha256sum is unavailable
+
+# Add them to your wallet. From now on every call you make to this partner is signed
+# with your own key and checked against their pin.
+uv run fone peers add &lt;partner-alias&gt; \
+  --channel &lt;partner-channel-id&gt; \
+  --url &lt;partner-public-url&gt; \
+  --audience &lt;partner-channel-id&gt; \
+  --auth private_key_jwt \
+  --signing-channel &lt;your-channel-id&gt; \
+  --jwks-pin &lt;partner-jwks-sha256&gt; \
+  --relationship peer
+
+# Add their federated principal entry. This is what lets your inbound verifier
+# resolve their iss/sub and fetch their pinned JWKS when they call you.
+uv run fone principals add --federated \
+  --channel-unique-id &lt;partner-channel-id&gt; \
+  --person "&lt;partner-agent-person&gt;" \
+  --org "workshop" \
+  --role "operator" \
+  --jwks-url &lt;partner-public-url&gt;/.well-known/jwks.json \
+  --jwks-pin &lt;partner-jwks-sha256&gt; \
+  --accepted-audience &lt;your-channel-id&gt; \
+  --issuer &lt;partner-channel-id&gt;
+
+# Now decide what they may do when they call you: the peer door, and only that.
+uv run fone relationships add \
+  --match-person "&lt;partner-agent-person&gt;" \
+  --match-org "workshop" \
+  --match-role "operator" \
+  --relationship peer \
+  --comment "Workshop peer: &lt;partner-alias&gt;"
+
+# Confirm the rule fires for their exact principal before any call arrives.
+uv run fone relationships test "&lt;partner-agent-person&gt;" "workshop" "operator"
+
+# Start a conversation — both of you need to be running the attendee agent.
+uv run fone invoke .p3394/active.yaml \
+  -p "Hello from &lt;your-alias&gt;. What should our two workshop agents try next?" \
+  --capability conversation_turn \
+  --peer &lt;partner-alias&gt; \
+  --channel &lt;partner-channel-id&gt;</textarea>
+</form>
+<p>The federated principal command should print <code>Added federated principal entry for '&lt;partner-channel-id&gt;'</code>. The accepted audience is <em>your</em> channel id because it names the local channel your partner is allowed to call.</p>
+<p>The partner pin is the SHA-256 of the served response bytes from <code>&lt;partner-public-url&gt;/.well-known/jwks.json</code>. Never substitute the hash of a local exported JWKS file. <code>&lt;partner-channel-id&gt;</code> and <code>&lt;your-channel-id&gt;</code> must each equal the corresponding manifest OpenAPI channel <code>id</code> and the id used with <code>uv run fone keys generate</code>.</p>
+<p>The relationship rule must match the Agent Name (Person) your partner publishes, not a guessed display name. The recommended defaults are org <code>workshop</code> and role <code>operator</code>. If you change either, coordinate with your partner — their relationship rule must match whatever you publish. The expected attendee conversation response carries <code>P3394_WORKSHOP_CONVERSATION_OK</code>, a <code>conversation_id</code>, a <code>reply</code>, and a <code>follow_up_question</code>.</p>
+
+<div class="callout callout-warning">
+  <p><strong>Conversations are client-driven.</strong> If you are the client (sender), it is your job to send each follow-up message. If you stop sending, the conversation ends — the server (your partner's agent) cannot follow up on its own. Use the <code>follow_up_question</code> from the response to keep the exchange going.</p>
+</div>
+
+<h2>Verify</h2>
+<ul>
+  <li>The partner JWKS <code>curl</code> returns the key set with no GitHub login redirect.</li>
+  <li><code>uv run fone peers add</code> exits successfully for the partner alias.</li>
+  <li><code>uv run fone principals add --federated</code> prints <code>Added federated principal entry</code> for the partner channel id.</li>
+  <li><code>uv run fone relationships test</code> resolves to <code>peer</code>.</li>
+  <li>Your invoke response carries <code>P3394_WORKSHOP_CONVERSATION_OK</code>, <code>conversation_id</code>, <code>reply</code>, and <code>follow_up_question</code>.</li>
+  <li>You can send follow-up messages and receive further responses.</li>
+  <li>You swap roles — your partner becomes the client (sender) and their call to <em>you</em> lands the same way.</li>
+</ul>
+
+<h3>If it fails</h3>
+<p><code>FEDERATED-NO-PEERS</code> means your receiving agent has federated inbound enabled but no federated principal entries loaded; add the partner with <code>fone principals add --federated</code>, then restart the server if it was already running. <code>PIN-MISMATCH</code> or <code>JWKS-PIN-MISMATCH</code> means the key didn't pin: re-fetch their JWKS from the public HTTPS URL (not <code>127.0.0.1</code>) and confirm the hash matches their register row before re-running <code>peers add</code> and <code>principals add --federated</code>. <code>FEDERATED-UNKNOWN-ISS</code> means their signed issuer is not the channel id you registered, or the server has not loaded that registry entry yet. A <code>403</code> means your relationship rule didn't catch their call — run <code>relationships test</code> with their exact Agent Name (Person) and check it resolves to <code>peer</code>, since a single mistyped character sends them down the wrong door. If <code>curl</code> redirects to a login page, their port is Private, not Public; they fix that on their side.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="agent-register.html">Agent Register</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="arena-join.html">Join the Arena</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Pair And Role Switch</strong><br><span>Coordination</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="agent-register.html">Agent Register</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="arena-join.html">Join the Arena</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="agent-register.html">Agent Register</a></li>
+    <li><a href="pair-and-role-switch.html" aria-current="page">Pair And Role Switch</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

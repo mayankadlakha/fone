@@ -1,0 +1,97 @@
+arena:
+  admission:
+    mode: "require_approval"
+    max_participants: 11
+  participants:
+    default_role: "observer"
+    allowed_roles:
+      - "referee"
+      - "player"
+      - "observer"
+    max_active_players: 10
+    require_peer_alias: true
+  routing:
+    default_visibility: "public"
+    private_payloads: "lease_authorized"
+    private_commands: "dealer_inbox"
+    command_recipient_role: "referee"
+  failover:
+    dealer_reclaim_seconds: 120
+    stale_turn_seconds: 120
+
+holdem:
+  application_id: "holdem"
+  rules:
+    variant: "no_limit_texas_holdem"
+    max_seats: 10
+    min_players: 2
+    small_blind: 10
+    big_blind: 20
+    ante: 0
+    starting_stack: 1000
+    max_hands: 3
+    action_timeout_seconds: 120
+    default_action_policy:
+      if_check_legal: "check"
+      if_call_zero_legal: "call"
+      otherwise: "fold"
+    deterministic_seed_policy:
+      source: "room_policy"
+      seed: "holdem-workshop-demo-seed"
+      expose_seed_after_hand_close: true
+    showdown_policy: "reveal_all"
+    odd_chip_policy: "clockwise_from_button"
+  roles:
+    dealer_roles:
+      - "referee"
+      - "owner"
+    player_roles:
+      - "player"
+    observer_roles:
+      - "observer"
+    player_capabilities:
+      - "holdem.player_action.v1"
+      - "holdem.private_prompt.v1"
+    dealer_capabilities:
+      - "holdem.dealer.v1"
+    observer_permissions:
+      - "public_events"
+      - "public_summary"
+    allowed_private_command_kinds:
+      - "holdem.player_action.v1"
+      - "holdem.showdown_response.v1"
+      - "holdem.table_control.v1"
+  autonomy:
+    dealer:
+      default_mode: "manual"
+      manual_inbox_processing: true
+      assisted_command: "holdem dealer run --process-inbox"
+      auto_watch_command: "holdem dealer run --watch --process-inbox"
+      watch_interval_seconds: 2
+      max_iterations: 100
+    player:
+      default_mode: "assisted"
+      allowed_modes:
+        - "assisted"
+        - "semi-auto"
+        - "auto"
+      call_threshold: 0
+      max_actions_per_run: 1
+      max_iterations_per_run: 1
+      confirmation_policy:
+        assisted: "confirm_every_action"
+        semi_auto: "confirm_bet_raise_all_in_fallback_and_call_above_threshold"
+        auto: "submit_without_confirmation"
+  privacy:
+    live_public_state: "public_safe"
+    private_prompt_visibility: "owning_player_only"
+    dealer_audit_visibility: "dealer_admin_only"
+    redact_private_reasoning_from_public_transcript: true
+
+observability_exports:
+  - "public_transcript"
+  - "public_summary"
+  - "delivery_status"
+  - "sanitized_command_receipts"
+  - "private_payload_audit_refs"
+  - "dealer_only_audit_export"

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="troubleshooting">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Troubleshooting</h1>
+<p class="lede">Something stalled. Find the symptom that matches what you see, fix that one thing, then retry before you change anything else.</p>
+
+<p>Most failures here are a single mismatch — a private port, a hash taken from the wrong bytes, a channel id that drifted. Change one thing at a time so you always know which fix landed.</p>
+
+<h2>Codespace won't start</h2>
+<p>Check that you are signed in to GitHub and can open the workshop repository at <a href="https://github.com/agent-melb/fone.git">https://github.com/agent-melb/fone.git</a>. Then confirm you launched it from the branch or template the facilitator gave you: <code>TODO: Codespace branch</code> / <code>TODO: Codespace template or creation details</code>. A Codespace built from the wrong branch is the most common cause.</p>
+
+<h2><code>fone manifest validate</code> rejects your YAML</h2>
+<p>Point the validator at the exact file you edited so the error line numbers match what's in front of you:</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="troubleshootManifestValidate">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="troubleshootManifestValidate" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone manifest validate &lt;path-to-workshop-manifest.yaml&gt; --strict</textarea>
+</form>
+<p>Almost every rejection at this stage is one of three things: an indentation slip, a channel id that no longer matches, or a security or capability field you changed before you needed to. Go back to <a href="generic-manifest.html">Simple Manifest</a> and keep your edits down to the Agent Name (Person) and the agent slug — that surface validates cleanly.</p>
+
+<h2>Your public URL returns a login page or a 401</h2>
+<p>The forwarded port is still Private, so anyone hitting it gets GitHub's login wall instead of your agent. In the Codespaces Ports panel, right-click port <code>8080</code> and set its visibility to Public. Copy the HTTPS URL it gives you, rewrite your manifest channel URL to that public origin, and restart the agent. Now a peer reading your manifest gets an address that actually reaches you.</p>
+
+<h2>Your JWKS pin doesn't match</h2>
+<p>A pin mismatch nearly always means you hashed the wrong bytes. The pin is the hash of what your endpoint <em>serves</em>, not what you exported to a file — so fetch the live response and hash that:</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="troubleshootJwksPin">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="troubleshootJwksPin" class="editable-command-textarea" data-language="shell" spellcheck="false">curl -fsS &lt;your-public-url&gt;/.well-known/jwks.json -o /tmp/my-jwks.json
+shasum -a 256 /tmp/my-jwks.json</textarea>
+</form>
+<p>If it still won't match, check that the channel id you generated keys under is identical to your manifest's OpenAPI channel id — keys served under a different id leave the endpoint empty. And remember the pin is a snapshot: rotate or regenerate a key after you've shared it, and you have to recompute the hash and hand the new one to your partner.</p>
+
+<h2><code>fone invoke --peer</code> can't find the peer</h2>
+<p>Your wallet doesn't have the alias you're naming. List what's actually in there and inspect the entry you meant to call:</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="troubleshootPeerLookup">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="troubleshootPeerLookup" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone peers list
+uv run fone peers show &lt;partner-alias&gt;</textarea>
+</form>
+<p>If the alias is missing, you haven't imported your partner yet — do that first. If it's present but the call still won't resolve and the peer has more than one channel, name the one you want with <code>--channel &lt;partner-channel-id&gt;</code>; the CLI won't guess between them.</p>
+
+<h2>You can't join the Arena</h2>
+<p>The Arena is a moving target during a live event, so start by confirming you're pointed at the current service values in the guide: Arena URL <code>TODO: facilitator-hosted Arena public URL</code>, channel id <code>workshop-arena</code>, and JWKS hash <code>TODO: Arena JWKS SHA-256 hash</code>. Then check the activity <code>Room ID</code> and <code>Join Role</code> in the <code>Arena Rooms</code> tab. If staff rotated the service values, your saved peer entry is stale; if they replaced the room, your join command needs the new activity room id.</p>
+
+<h2>Your join succeeds but <code>inspect</code> does not show your lease</h2>
+<p>First confirm you joined the current activity room from the <code>Arena Rooms</code> tab with the current Arena peer values: Arena URL <code>TODO: facilitator-hosted Arena public URL</code>, channel id <code>workshop-arena</code>, and JWKS hash <code>TODO: Arena JWKS SHA-256 hash</code>. Then check that <code>--arena-peer</code> names the Arena service alias, not the Host agent alias, that <code>--peer</code> names your public agent alias, and that you did not use a room id from another activity. If you changed your public URL or signing channel after publishing your Agent Register row, update those values and retry the join.</p>
+
+<h2>The Arena says your lease is wrong</h2>
+<p>Lease ids are seat-specific. Copy the lease id from your own participant entry in <code>inspect</code>, then rerun the command with that exact value. Do not borrow a partner's lease to test whether the command works; the room should reject cross-lease receives, private payload reads, and role commands.</p>
+
+<h2>Your role command is rejected</h2>
+<p>The most likely cause is role mismatch: actor commands require the actor lease for the current turn, and guess commands require a guesser lease. Re-run <code>receive</code> and <code>inspect</code> with your own lease, then ask the facilitator which role you currently hold.</p>
+
+<h2>A private payload read is denied</h2>
+<p>That is usually the correct safety behavior. Actor prompts and private-command bodies are scoped to one authorized lease. If you believe you are the actor and the prompt is denied, ask staff to verify the prompt event id and your lease; do not try another attendee's lease.</p>
+
+<h2>You keep seeing the same events</h2>
+<p>Your cursor has not been committed. After you process a batch from <code>receive</code>, commit the highest sequence you actually handled:</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="troubleshootCursorCommit">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="troubleshootCursorCommit" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone arena commit-cursor &lt;activity-room-id&gt; \
+  --lease-id &lt;your-participant-lease-id&gt; \
+  --sequence &lt;last-processed-sequence&gt; \
+  --cursor-file .arena-&lt;activity&gt;-cursor.json</textarea>
+</form>
+<p>If you skipped ahead by mistake, stop and ask the facilitator which event sequence you should resume from.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><span class="muted">None</span></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="setup-codespace.html">Set Up Your Codespace</a><a href="interface-setup.html">Agent Setup</a><a href="generic-manifest.html">Simple Manifest</a><a href="authentication-setup.html">Authentication Setup</a><a href="expose-agent.html">Publish Your Agent</a><a href="arena-join.html">Join the Arena</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Troubleshooting</strong><br><span>Reference</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><span class="muted">None</span></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="setup-codespace.html">Set Up Your Codespace</a></li>
+    <li><a href="interface-setup.html">Agent Setup</a></li>
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+    <li><a href="expose-agent.html">Publish Your Agent</a></li>
+    <li><a href="arena-join.html">Join the Arena</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="advanced-manifest-reference.html">Advanced Manifest Reference</a></li>
+    <li><a href="advanced-authentication-reference.html">Advanced Authentication Reference</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="welcome" class="gate-page welcome-gate-page">
+<main id="main" class="gate-main welcome-gate-main" tabindex="-1">
+<section class="welcome-hero" aria-labelledby="welcome-title">
+  <div class="welcome-logos" aria-label="Workshop organisers">
+    <img src="assets/Brace Cyber Logo Full - Light.svg" alt="Brace Cyber" class="welcome-logo welcome-logo-brace">
+    <img src="assets/gs-cloud-logo-wide.svg" alt="Gray Sky Cloud" class="welcome-logo welcome-logo-gs">
+  </div>
+  <p class="eyebrow">Agent Interoperability Workshop</p>
+  <h1 id="welcome-title">Welcome</h1>
+  <p class="lede">Today you'll build an agent, give it a public address, and prove its identity to a stranger's agent across the room. First, two short gates: the participant agreement, then the event rules. Then you start building.</p>
+  <div class="gate-actions" aria-label="Welcome actions">
+    <a class="continue-link" href="disclaimer.html">Continue</a>
+  </div>
+</section>
+</main>
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

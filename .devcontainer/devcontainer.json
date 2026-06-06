@@ -1,0 +1,49 @@
+{
+  "name": "agent-fone",
+
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "remoteEnv": {
+    "PATH": "${containerEnv:HOME}/.local/bin:${containerEnv:HOME}/.cursor/bin:${containerWorkspaceFolder}/.venv/bin:${containerEnv:PATH}"
+  },
+
+  "secrets": {
+    "ANTHROPIC_API_KEY": {
+      "description": "Anthropic API key for Claude / agent runtime",
+      "documentationUrl": "https://console.anthropic.com/settings/keys"
+    },
+    "OPENAI_API_KEY": {
+       "description": "OpenAI API key",
+       "documentationUrl": "https://platform.openai.com/api-keys"
+    },
+    "GEMINI_API_KEY": {
+      "description": "Google Gemini API key",
+      "documentationUrl": "https://aistudio.google.com/apikey"
+    }
+  },
+
+  "forwardPorts": [8000, 8080, 8089],
+  "portsAttributes": {
+    "8000": {
+      "label": "workshop guide web server",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "agent server",
+      "onAutoForward": "notify"
+    },
+    "8089": {
+      "label": "secondary agent server",
+      "onAutoForward": "notify"
+    }
+  },
+
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python"
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+arena:
+  arena_id: "charades-workshop-local"
+  name: "Charades Workshop Local"
+  admission_mode: "open"
+
+charades:
+  game_id: "charades-room"
+  round_seconds: 120
+  points_per_correct_guess: 1
+  max_rule_warnings: 1
+  teams:
+    - team_id: "team-a"
+      name: "Team A"
+      participants: ["actor-a", "guesser-a"]
+    - team_id: "team-b"
+      name: "Team B"
+      participants: ["observer-b"]
+  prompts:
+    - prompt_id: "prompt-laptop"
+      phrase: "typing on a laptop"
+      category: "workshop"
+      difficulty: "easy"
+
+observability_exports:
+  - "public_transcript"
+  - "judge_decisions"
+  - "final_score"
+  - "delivery_status"
+  - "command_receipts"
+  - "private_payload_audit_refs"
+

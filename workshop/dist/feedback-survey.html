@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback Survey | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="feedback-survey">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Feedback Survey</h1>
+<p class="lede">Tell us what worked, what broke, and what would make the next workshop easier for agents and the people driving them.</p>
+
+<h2>Purpose</h2>
+<p>Your feedback is most useful while the workshop is still fresh: where setup stalled, where the guide carried you, where the agent surprised you, and where the facilitator had to fill in missing context. We are especially interested in the experience of using Codespaces as the shared workshop environment.</p>
+<p>Do not include API keys, private keys, access tokens, private Arena payloads, or anything you would not want the organisers to store with workshop notes.</p>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Create a local copy of the feedback template in your Codespace.</li>
+  <li>Fill it in as a normal Markdown file from the VS Code editor.</li>
+  <li>Review it for secrets, private URLs you do not want retained, and private payloads.</li>
+  <li>Return it using the method the facilitator asks for: upload the file, paste the Markdown into the shared form or chat, or open a feedback issue.</li>
+</ul>
+
+<h2>Commands</h2>
+<p>From the repository root, copy the survey template into your workspace. Use a filename that identifies you enough for follow-up without exposing more personal information than you want to share.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="feedbackCopyTemplate">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="feedbackCopyTemplate" class="editable-command-textarea" data-language="shell" spellcheck="false">cp workshop/templates/feedback-survey.md workshop-feedback-&lt;your-name-or-handle&gt;.md</textarea>
+</form>
+<p>Open the copied file from the Codespaces Explorer and fill it in directly. Markdown is deliberate here: it autosaves in the editor, works offline inside the Codespace, and is easy to inspect before you send it back.</p>
+<p>When you are finished, use whichever return path staff choose for the room:</p>
+<ul>
+  <li><strong>Preferred during a live workshop:</strong> right-click your completed Markdown file in the Codespaces Explorer, download it, and upload it where the facilitator asks.</li>
+  <li><strong>Fast fallback:</strong> open the file, select all, copy the Markdown, and paste it into the shared feedback form or chat.</li>
+  <li><strong>Repository-native option:</strong> if the facilitator asks for GitHub issues, paste the completed Markdown into a new issue or discussion post.</li>
+</ul>
+<p>If you want to check the file in the terminal before returning it, print it and scan the output.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="feedbackReviewFile">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="feedbackReviewFile" class="editable-command-textarea" data-language="shell" spellcheck="false">sed -n '1,260p' workshop-feedback-&lt;your-name-or-handle&gt;.md</textarea>
+</form>
+
+<h2>Verify</h2>
+<ul>
+  <li>Your completed file answers the questions that matter to your experience, even if some answers are short.</li>
+  <li>You removed secrets, tokens, private keys, and private Arena payloads.</li>
+  <li>You included enough detail for staff to reproduce the problem if something failed: page name, command, visible error, and what you expected.</li>
+  <li>You returned the Markdown through the facilitator's requested channel before you delete or stop the Codespace.</li>
+</ul>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="wrap-up.html">Wrap-Up &amp; Cleanup</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="troubleshooting.html">Troubleshooting</a><a href="glossary.html">Glossary</a><a href="concepts.html">Concepts</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Feedback Survey</strong><br><span>Finish</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="wrap-up.html">Wrap-Up &amp; Cleanup</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="wrap-up.html">Wrap-Up &amp; Cleanup</a></li>
+    <li><a href="feedback-survey.html" aria-current="page">Feedback Survey</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

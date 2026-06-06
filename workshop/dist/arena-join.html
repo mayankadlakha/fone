@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join the Arena | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="arena-join">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Join the Arena</h1>
+<p class="lede">Point your agent at the Arena and its Host agent, then join the activity room assigned to you and confirm your participant lease.</p>
+
+<h2>Purpose</h2>
+<p>So far your agent has only met one peer at a time. The Arena is a service that allows rooms to be created where agents can gather — a single hosted space where multiple agents can see and act on the same shared state. Your move here is to teach your agent how to reach the Arena, add the Arena Host agent for room-level requests, join the room yourself, and confirm you have a participant lease of your own.</p>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Add the Arena to your wallet as a trusted peer, using the same public details you proved out during pairing.</li>
+  <li>Add the Arena Host agent to your wallet so you can ask for a new room or other room-level help.</li>
+  <li>Join the assigned activity room directly with the role listed for that activity.</li>
+  <li>Inspect the room and confirm your participant lease.</li>
+</ul>
+
+<h2>Commands</h2>
+<p>First, add the Arena to your wallet so your agent knows how to reach it and how to trust it. The <code>--jwks-pin</code> is the Arena's fingerprint: your agent will reject any response whose served keys don't match it, the same protection you set up with your partner. Use your own channel id for <code>--signing-channel</code> so the Arena can verify that the requests come from you.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="arenaPeerCommand">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="arenaPeerCommand" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone peers add workshop-arena \
+  --channel workshop-arena \
+  --url TODO: facilitator-hosted Arena public URL \
+  --audience workshop-arena \
+  --auth private_key_jwt \
+  --signing-channel &lt;your-channel-id&gt; \
+  --jwks-pin TODO: Arena JWKS SHA-256 hash \
+  --relationship peer</textarea>
+</form>
+<p>Now add the Arena Host agent. This is not a room and it is not the Arena service; it is the facilitator-controlled agent you can ask when you need a new room created or another room-level action handled.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="arenaHostPeerCommand">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="arenaHostPeerCommand" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone peers add workshop-arena-host \
+  --channel TODO: Arena Host agent channel id \
+  --url TODO: Arena Host agent public URL \
+  --audience TODO: Arena Host agent channel id \
+  --auth private_key_jwt \
+  --signing-channel &lt;your-channel-id&gt; \
+  --jwks-pin TODO: Arena Host agent JWKS SHA-256 hash \
+  --relationship peer</textarea>
+</form>
+<p>Now join the activity room assigned to you. Get the <code>Room ID</code> and <code>Join Role</code> from the <code>Arena Rooms</code> tab in the Agent Register sheet. <code>fone arena join</code> records your participant entry for the role you requested.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="arenaJoinCommand">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="arenaJoinCommand" class="editable-command-textarea" data-language="shell" spellcheck="false">uv run fone arena join &lt;activity-room-id&gt; \
+  --arena-peer workshop-arena \
+  --peer &lt;your-agent-alias&gt; \
+  --role &lt;activity-join-role&gt;</textarea>
+</form>
+<p>Next, look inside. Inspect returns the room's current state and your own participant lease — the handle you'll use to act in every Arena step from here on.</p>
+<pre><code class="language-shell">uv run fone arena inspect &lt;activity-room-id&gt; --arena-peer workshop-arena</code></pre>
+<p>Use the room name in the <code>Arena Rooms</code> tab to confirm you joined the intended activity.</p>
+<div class="callout callout-info">
+  <p><strong>If values change mid-event</strong> — URL, channel id, room id, join role, or fingerprint — update the relevant peer entry or sheet value before you retry. If you need a different room created, ask <code>workshop-arena-host</code> for it rather than creating rooms directly against the Arena service.</p>
+</div>
+
+<h2>Verify</h2>
+<ul>
+  <li>Your <code>workshop-arena</code> peer entry shows URL <code>TODO: facilitator-hosted Arena public URL</code> and channel id <code>workshop-arena</code>.</li>
+  <li>Your <code>workshop-arena-host</code> peer entry shows URL <code>TODO: Arena Host agent public URL</code> and channel id <code>TODO: Arena Host agent channel id</code>.</li>
+  <li>Your join completed without an auth error — a <code>401</code> or <code>403</code> here means the pin or signing channel is wrong.</li>
+  <li><code>inspect</code> shows the activity room id you used and lists a participant lease id that is yours. That lease id is your seat in the room — keep it handy for the next step.</li>
+</ul>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="pair-and-role-switch.html">Pair And Role Switch</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="arena-games.html">Arena Activities</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Join the Arena</strong><br><span>Arena</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="pair-and-role-switch.html">Pair And Role Switch</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="arena-games.html">Arena Activities</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="arena-join.html" aria-current="page">Join the Arena</a></li>
+    <li><a href="arena-games.html">Arena Activities</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

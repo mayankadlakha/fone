@@ -1,0 +1,95 @@
+agent_manifest:
+  channels:
+    - id: "debate-moderator-local/v1"
+      scope: "local://debate-workshop/moderator"
+      channel: "cli"
+      default: true
+      principal_source: "os_user"
+      security:
+        inbound:
+          mode: "implicit_cli"
+        outbound:
+          mode: "implicit_cli"
+
+  service_principal:
+    schema:
+      person: "chair"
+      org: "p3394-workshop"
+      role: "debate-moderator"
+
+  handle_message:
+    description: "Workshop chair for Team Debate on Arena. Calls each speaker in World Schools order, enforces word limits and the no-new-matter rule, and publishes accepted speeches to the public transcript."
+    input_forms:
+      cli:
+        - "fone arena dispatch"
+        - "fone arena inbox list"
+        - "fone arena inbox claim"
+        - "fone arena inbox read"
+        - "fone arena inbox complete"
+        - "fone arena inbox fail"
+        - "fone arena transcript"
+    canonical_form: "Generic fone Arena -m dispatch plus moderator_inbox adjudication and public transcript publication"
+
+  channel_adapter:
+    name: "debate_moderator_cli"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "debater"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+    - name: "judge"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "handle_message"
+        description: "Chairs the debate: dispatches turns, adjudicates moderator-inbox speeches against word limits, and publishes public-safe transcript events."
+        input_schema:
+          type: "object"
+        output_schema:
+          type: "object"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json", "text"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+    bindings:
+      - relationship: "owner"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "debater"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "judge"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "stateless"
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

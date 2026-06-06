@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publish Your Agent | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="expose-agent">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Publish Your Agent</h1>
+<p class="lede">Give your agent a public HTTPS address the room can reach, then prove your own signing works by calling the facilitator's ping agent.</p>
+
+<h2>Purpose</h2>
+<p>Right now your agent answers on <code>http://127.0.0.1:8080</code> — but only to you. Before anyone can pair with it or the Arena can reach it, the rest of the room needs an address that actually leads back to you. You'll forward your port, rewrite your manifest to advertise the public URL, and then run two proofs: fetch your own public endpoints to show your server is reachable, and call the facilitator's ping agent to show your outbound signing and trust setup hold up against a real target.</p>
+
+<details class="concept-accordion" id="concept-well-known-manifest-and-jwks-urls">
+  <summary>
+    <span class="concept-label concept-label-closed" aria-hidden="true">📘</span>
+    <span class="concept-label concept-label-open" aria-hidden="true">📖</span>
+    <span class="concept-title">Well-known manifest and JWKS URLs</span>
+  </summary>
+<p>Once your agent is public, it answers two questions for anyone who asks. A peer reads <code>&lt;public-url&gt;/.well-known/p3394-manifest</code> to learn how to call you and what you can do. They read <code>&lt;public-url&gt;/.well-known/jwks.json</code> to get the public keys that prove a signed message really came from you. Both are served live by your running agent -- nothing to create on disk; they exist because the server is up.</p>
+</details>
+
+<h2>What you'll do</h2>
+<ul>
+  <li>Use the local agent already answering on port <code>8080</code>.</li>
+  <li>Forward that port in Codespaces and flip it to Public, so the outside world can reach it.</li>
+  <li>Rewrite your manifest's channel URL from local HTTP to your public HTTPS address.</li>
+  <li>Restart the server on the rewritten manifest, then fingerprint the JWKS it actually serves.</li>
+  <li>Make a signed call to the facilitator's ping agent and watch it land.</li>
+</ul>
+<p>On a local terminal instead of Codespaces? A <code>cloudflared</code> fallback at the bottom of this page does the same job.</p>
+
+<h2>Commands</h2>
+<p>Start from the local server you brought up on the simple manifest page. In the Codespaces Ports panel, find port <code>8080</code>, set Port Visibility to <strong>Public</strong>, and copy the HTTPS URL. Forwarded ports start out Private, and a Private port turns peers and the Arena away with a redirect or a 401 — so this flip is what actually opens the door.</p>
+<p>Your public address looks like <code>https://&lt;codespace-name&gt;-8080.app.github.dev</code>: HTTPS, with the port folded into the host. Right now your manifest still advertises the local address, so rewrite the channel URL to this public one. After the rewrite, restarting the server is what makes the public manifest hand peers directions that actually lead back to you.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="exposeRewriteCommands">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="exposeRewriteCommands" class="editable-command-textarea" data-language="shell" spellcheck="false"># Rewrite the active manifest to the public URL.
+uv run fone manifest public-url &lt;your-public-url&gt; --channel &lt;attendee-channel-id&gt; --issuer same
+
+# If the operator-loop daemon is running instead of the one-off serve command, use:
+uv run fone manifest public-url &lt;your-public-url&gt; --channel &lt;attendee-channel-id&gt; --issuer same --restart</textarea>
+</form>
+<p>Watch its output for these two lines — they hand you the exact public URLs you'll check in a moment:</p>
+<pre><code class="language-text">Verify manifest:
+Verify JWKS:</code></pre>
+<p>Stop the serving terminal with <code>Ctrl-C</code> and start it again, this time on the active manifest, so it picks up the public URL you just wrote.</p>
+<pre><code class="language-shell">uv run python -m examples.workshop_agent.agent --manifest .p3394/active.yaml --host 127.0.0.1 --port 8080</code></pre>
+<p>Now prove the door is open. Fetch both public endpoints from your terminal and fingerprint the JWKS — that hash is what a peer pins to be sure your keys haven't been swapped out. In Codespaces use <code>sha256sum</code>; reach for the macOS line only on a local Mac terminal.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="exposePublicChecks">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="exposePublicChecks" class="editable-command-textarea" data-language="shell" spellcheck="false">curl -fsS &lt;your-public-url&gt;/.well-known/p3394-manifest
+curl -fsS &lt;your-public-url&gt;/.well-known/jwks.json -o /tmp/my-jwks.json
+sha256sum /tmp/my-jwks.json
+
+# macOS local fallback:
+shasum -a 256 /tmp/my-jwks.json</textarea>
+</form>
+<p>The <code>curl</code> checks proved peers can reach you. This last call proves the other direction: that <em>you</em> can sign a message and have a stranger's agent accept it. The facilitator ping agent is the deterministic <code>examples/workshop_ping</code> service. It only accepts attendee calls in this smoke test; it does not call your agent back here, so you do not add an inbound <code>principals add --federated</code> entry for it on this page.</p>
+<form class="editable-command" data-editable-command>
+  <div class="editable-command-toolbar">
+    <label for="exposePingCommands">Shell</label>
+    <button type="button" class="copy-code" data-copy-editable>Copy</button>
+  </div>
+  <textarea id="exposePingCommands" class="editable-command-textarea" data-language="shell" spellcheck="false"># Confirm the hosted ping agent is the one the facilitator published.
+uv run fone discover "TODO: facilitator-hosted workshop ping agent public URL"
+curl -fsS "TODO: facilitator-hosted workshop ping agent public URL/.well-known/jwks.json" -o /tmp/workshop-ping-jwks.json
+sha256sum /tmp/workshop-ping-jwks.json
+shasum -a 256 /tmp/workshop-ping-jwks.json   # macOS, if sha256sum is unavailable
+
+# Add the hosted ping agent to your outbound peer wallet.
+uv run fone peers add workshop-ping \
+  --channel workshop-ping/v1 \
+  --url "TODO: facilitator-hosted workshop ping agent public URL" \
+  --audience workshop-ping/v1 \
+  --auth private_key_jwt \
+  --signing-channel &lt;attendee-channel-id&gt; \
+  --jwks-pin "TODO: workshop ping agent JWKS SHA-256 hash" \
+  --relationship peer
+
+# Make the smoke call. The ping example manifest selects the ping capability;
+# your own signing key still comes from --signing-channel in the peer entry.
+uv run fone invoke examples/workshop_ping/manifest.yaml \
+  -p "workshop ping from &lt;your-alias&gt;" \
+  --peer workshop-ping \
+  --channel workshop-ping/v1</textarea>
+</form>
+<p>The JWKS hash you compute from the served endpoint must equal <code>TODO: workshop ping agent JWKS SHA-256 hash</code>. A successful response includes <code>P3394_WORKSHOP_PING_OK</code>.</p>
+<details>
+  <summary>Fallback: cloudflared for local-terminal attendees</summary>
+  <p>If the facilitator directs you to a local terminal instead of Codespaces, keep the agent on <code>http://127.0.0.1:8080</code> and expose it with a tunnel:</p>
+  <pre><code class="language-shell">cloudflared tunnel --url http://127.0.0.1:8080</code></pre>
+  <p>Use the generated HTTPS tunnel URL everywhere a public URL is requested. Run <code>uv run fone manifest public-url &lt;tunnel-url&gt; --channel &lt;attendee-channel-id&gt; --issuer same</code>, restart the served agent, then fetch and hash the served JWKS endpoint.</p>
+</details>
+
+<h2>Verify</h2>
+<ul>
+  <li>The public base URL uses HTTPS and is not <code>http://127.0.0.1:8080</code>.</li>
+  <li><code>&lt;your-public-url&gt;/.well-known/p3394-manifest</code> is reachable without GitHub login.</li>
+  <li>The fetched public manifest contains <code>&lt;your-public-url&gt;/</code>.</li>
+  <li><code>&lt;your-public-url&gt;/.well-known/jwks.json</code> is reachable and has a SHA-256 hash from the served response bytes.</li>
+  <li>The facilitator ping peer entry uses alias <code>workshop-ping</code>, channel <code>workshop-ping/v1</code>, URL <code>TODO: facilitator-hosted workshop ping agent public URL</code>, and the served JWKS hash <code>TODO: workshop ping agent JWKS SHA-256 hash</code>.</li>
+  <li>The facilitator ping response includes the expected marker, <code>P3394_WORKSHOP_PING_OK</code>.</li>
+  <li>You have not regenerated or rotated keys since computing that hash — if you had, the fingerprint a peer pins would no longer match.</li>
+</ul>
+
+<h3>If it fails</h3>
+<ul>
+  <li><strong>401 or redirect on the manifest URL:</strong> the forwarded port is still Private — flip it to Public in the Ports panel and try the fetch again.</li>
+  <li><strong>Fetched manifest still shows <code>127.0.0.1</code>:</strong> the rewrite didn't take or the server wasn't restarted on the active manifest; rerun <code>fone manifest public-url</code> and restart the attendee agent on <code>.p3394/active.yaml</code>.</li>
+  <li><strong>Ping call returns <code>401</code>:</strong> your outbound signing isn't being accepted — confirm the peer entry uses <code>workshop-ping</code>, <code>workshop-ping/v1</code>, and the current ping JWKS hash.</li>
+  <li><strong><code>PIN-MISMATCH</code> or <code>JWKS-PIN-MISMATCH</code>:</strong> refetch <code>TODO: facilitator-hosted workshop ping agent public URL/.well-known/jwks.json</code> and compare it with the event value before changing code.</li>
+</ul>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><a href="authentication-setup.html">Authentication Setup</a></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="agent-register.html">Agent Register</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Publish Your Agent</strong><br><span>Agent Setup</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="agent-register.html">Agent Register</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+    <li><a href="expose-agent.html" aria-current="page">Publish Your Agent</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+

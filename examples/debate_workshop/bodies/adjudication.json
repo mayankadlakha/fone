@@ -1,0 +1,11 @@
+{
+  "scores": {
+    "proposition_1": { "content": 33, "style": 31, "strategy": 16 },
+    "opposition_1":  { "content": 31, "style": 30, "strategy": 15 },
+    "proposition_2": { "content": 32, "style": 30, "strategy": 17 },
+    "opposition_2":  { "content": 30, "style": 31, "strategy": 16 }
+  },
+  "team_totals": { "proposition": 159, "opposition": 153 },
+  "winner": "proposition",
+  "reason": "The clash turned on accountability. Proposition tied the right of refusal directly to holding agents responsible and answered the Opposition's harm-by-inaction POI by scoping refusal to unsafe or unlawful tasks. Opposition's appeal to operator control was strong on style but never resolved who is accountable for an agent that cannot decline."
+}

@@ -1,0 +1,48 @@
+{
+  "arena_id": "arena-workshop-smoke",
+  "game_id": "holdem-workshop-smoke",
+  "seed": "phase-6-workshop-smoke",
+  "player_count": 2,
+  "starting_stack": 100,
+  "small_blind": 5,
+  "big_blind": 10,
+  "private_leakage_checkpoint": {
+    "checked_before_showdown": true,
+    "private_hole_cards": ["7h", "Th"],
+    "forbidden_public_strings_before_showdown": [
+      "hole_cards",
+      "Your hole cards",
+      "7h",
+      "Th"
+    ]
+  },
+  "autonomous_actions": [
+    {"verb": "call", "amount": 5},
+    {"verb": "check", "amount": null},
+    {"verb": "check", "amount": null},
+    {"verb": "check", "amount": null},
+    {"verb": "check", "amount": null},
+    {"verb": "check", "amount": null},
+    {"verb": "check", "amount": null},
+    {"verb": "check", "amount": null}
+  ],
+  "expected_result": {
+    "hands_completed": 1,
+    "table_status": "complete",
+    "final_stacks": {
+      "seat-1": 110,
+      "seat-2": 90
+    },
+    "ledger_reconciliation": {
+      "ok": true,
+      "buyins": 200,
+      "rebuys": 0,
+      "chips_in_play": 200,
+      "cashed_out": 0,
+      "house_bank": 0,
+      "expected_total": 200,
+      "observed_total": 200,
+      "errors": []
+    }
+  }
+}

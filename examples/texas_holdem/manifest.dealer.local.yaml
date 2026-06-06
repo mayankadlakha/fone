@@ -1,0 +1,96 @@
+agent_manifest:
+  channels:
+    - id: "holdem-dealer-local/v1"
+      scope: "local://texas-holdem/dealer"
+      channel: "cli"
+      default: true
+      principal_source: "os_user"
+      security:
+        inbound:
+          mode: "implicit_cli"
+        outbound:
+          mode: "implicit_cli"
+
+  service_principal:
+    schema:
+      person: "holdem-dealer"
+      org: "p3394-workshop"
+      role: "holdem-referee"
+
+  handle_message:
+    description: "Workshop dealer coordinator for Texas Hold'em on Arena."
+    input_forms:
+      cli:
+        - "holdem dealer inbox list"
+        - "holdem dealer inbox claim"
+        - "holdem dealer inbox read"
+        - "holdem dealer inbox complete"
+        - "holdem dealer run"
+        - "holdem dealer run --process-inbox"
+        - "holdem dealer run --watch --process-inbox"
+        - "holdem arena deliveries"
+        - "holdem arena summary"
+        - "fone arena inbox list"
+        - "fone arena inbox claim"
+        - "fone arena inbox read"
+        - "fone arena inbox complete"
+        - "fone arena inbox fail"
+        - "fone arena inspect"
+        - "fone arena transcript"
+    canonical_form: "-m / POST /m via CLI Hold'em dealer operations over Arena private-command inboxes"
+
+  channel_adapter:
+    name: "holdem_dealer_cli"
+    responsibilities:
+      - "listen"
+      - "extract_channel_unique_id"
+      - "validate_security"
+      - "resolve_service_principal"
+      - "resolve_relationship"
+      - "validate_semantic_blocks"
+      - "normalize_to_umf"
+      - "deliver_to_handle_message"
+
+  relationships:
+    - name: "owner"
+      capability_access: "all"
+      allowed_speech_acts: "unrestricted"
+    - name: "peer"
+      capability_access:
+        include: ["handle_message"]
+      allowed_speech_acts: ["request", "query", "command"]
+
+  capability:
+    name: "handle_message"
+    declarations:
+      - name: "handle_message"
+        description: "Coordinates Hold'em table state, private prompts, inbox adjudication, and public-safe exports."
+        input_schema:
+          type: "object"
+        output_schema:
+          type: "object"
+        semantic_block_spec:
+          max_embedding_depth: 1
+          allowed_formats: ["json", "text"]
+          allowed_languages: ["en"]
+          allow_executable_blocks: false
+          max_semantic_blocks_per_message: 1
+    bindings:
+      - relationship: "owner"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+      - relationship: "peer"
+        channels: ["cli"]
+        capabilities: ["handle_message"]
+        semantic_block_policy: "minimal"
+
+  session:
+    mode: "stateless"
+
+  conformance:
+    p3394_level: 1
+    p3394_version: "0.9.0"
+    normative_interface: "handle_message"
+    this_agent:
+      level: 1

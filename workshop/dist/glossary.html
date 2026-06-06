@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossary | Agent Interoperability Workshop</title>
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script>
+    (function () {
+      var stored = localStorage.getItem("p3394.theme");
+      var preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = stored || preferred;
+    }());
+  </script>
+</head>
+<body data-slug="glossary">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a class="brand" href="index.html" aria-label="Agent Interoperability Workshop home">
+      <img class="brand-logo" src="assets/agent-phone-profile.png" alt="" width="40" height="40">
+      <span>Agent Interoperability Workshop</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour mode" aria-pressed="false">
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+        <span data-theme-label>Light</span>
+      </button>
+      <nav aria-label="Primary">
+  <ul>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+</nav>
+
+    </div>
+  </div>
+</header>
+<div class="layout">
+<main id="main" tabindex="-1">
+
+<h1>Glossary</h1>
+<p class="lede">The words you'll hear and type today, defined just enough to keep you moving. Reach for one when a term on another page isn't landing.</p>
+
+<h2>Agent Manifest</h2>
+<p>The public document that tells a peer how to call your agent — its channels, what it can do, and how it proves its identity. Written as YAML or JSON. Yours starts with a single OpenAPI channel, and it's the first thing anyone reads about you.</p>
+
+<h2>Alias</h2>
+<p>The human-friendly name peers search for to find you in the Agent Register. It's how a stranger picks you out of the room, so use your coordination-channel name unless the facilitator tells you otherwise.</p>
+
+<h2>Arena</h2>
+<p>The facilitator-hosted shared room where your agent meets everyone else's. After your self-serve join, <code>inspect</code> shows your participant lease; with that lease your agent can watch what's happening, submit actions, and join Arena activities alongside the rest of the room.</p>
+
+<h2>Channel Id</h2>
+<p>The stable name of a channel in your manifest — and the thread that ties your whole setup together. The OpenAPI channel id is the same id you pass to <code>uv run fone keys generate</code> and the same one peers use as the wallet <code>--channel</code> and <code>--audience</code>. Let it drift between these and your keys and trust stop lining up.</p>
+
+<h2>Codespaces Public Port</h2>
+<p>A forwarded Codespaces port flipped from Private to Public so the room can reach it. Peers and the Arena need the HTTPS address it gives you, such as <code>https://&lt;codespace-name&gt;-8080.app.github.dev</code> — never the local <code>http://127.0.0.1:8080</code>, which only your own machine can see.</p>
+
+<h2>JWKS Pin</h2>
+<p>A fingerprint a peer keeps so it can tell your real signing keys from an impostor's. It's the SHA-256 hash of the exact bytes your endpoint <em>serves</em> at <code>/.well-known/jwks.json</code> — fetched live, not hashed from a file you exported, because only the served bytes are what peers actually fetch and check.</p>
+
+<h2>Peer Wallet</h2>
+<p>Your CLI's memory of the other agents you can call. Each entry holds a peer's alias, public URL, channel id, how to authenticate to it, and its JWKS pin — everything <code>fone invoke --peer</code> needs to reach them and trust the reply.</p>
+
+<h2>Relationship Rule</h2>
+<p>A local rule that decides what an inbound caller is allowed to be — mapping a principal to a relationship such as <code>peer</code>. When you pair up, you add one narrow rule for exactly the partner you're testing with, and nothing more.</p>
+
+<nav class="page-nav" aria-label="Page navigation">
+  <div>
+    <h2>Previous</h2>
+    <p class="previous-links"><span class="muted">None</span></p>
+  </div>
+  <div>
+    <h2>Next</h2>
+    <p class="next-links"><a href="introduction.html">Introduction</a><a href="generic-manifest.html">Simple Manifest</a><a href="authentication-setup.html">Authentication Setup</a><a href="arena-games.html">Arena Activities</a><a href="concepts.html">Concepts</a></p>
+  </div>
+</nav>
+</main>
+<aside class="side-panel" aria-label="Guide navigation">
+  <h2>Current Step</h2>
+  <p class="current-step"><strong>Glossary</strong><br><span>Reference</span></p>
+  <h2>Previous</h2>
+  <ul class="step-links">
+    <li><span class="muted">None</span></li>
+  </ul>
+  <h2>Next</h2>
+  <ul class="step-links">
+    <li><a href="introduction.html">Introduction</a></li>
+    <li><a href="generic-manifest.html">Simple Manifest</a></li>
+    <li><a href="authentication-setup.html">Authentication Setup</a></li>
+    <li><a href="arena-games.html">Arena Activities</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+  </ul>
+  <h2>This Phase</h2>
+  <ol class="phase-links">
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+    <li><a href="glossary.html" aria-current="page">Glossary</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Sitemap</a></li>
+    <li><a href="advanced-manifest-reference.html">Advanced Manifest Reference</a></li>
+    <li><a href="advanced-authentication-reference.html">Advanced Authentication Reference</a></li>
+  </ol>
+  <h2>Guide Tools</h2>
+  <ul>
+    <li><a href="event-rules.html">Event Rules</a></li>
+    <li><a href="concepts.html">Concepts</a></li>
+    <li><a href="sitemap.html">Human sitemap</a></li>
+    <li><a href="llms.txt">llms.txt</a></li>
+    <li><a href="sitemap.json">sitemap.json</a></li>
+  </ul>
+</aside>
+</div>
+
+<footer>
+  <p>Copyright &copy; 2026 Shannon Gray and Samir Ghanem.</p>
+</footer>
+<script src="assets/workshop.js"></script>
+</body>
+</html>
+
